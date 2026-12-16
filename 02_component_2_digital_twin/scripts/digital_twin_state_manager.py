@@ -265,9 +265,13 @@ class DigitalTwinStateManager:
             missing=np.nan
         )
 
+   
     def calculate_degradation_state(self):
         """
-        Degradation severities for the most recent observation.
+        Calculate short-term and long-term degradation severity.
+
+        The 7-observation horizon remains the production warning signal.
+        The 14-observation horizon provides additional diagnostic evidence.
         """
 
         temporal = self.calculate_temporal_features()
@@ -277,21 +281,76 @@ class DigitalTwinStateManager:
 
         latest = temporal.iloc[-1]
 
-        smart1_severity = self.calculate_smart1_severity(
-            latest.get("smart_1_normalized_change_7d")
+        # Short-term: 7-observation changes
+        smart1_7d = latest.get(
+            "smart_1_normalized_change_7d"
+        )
+        smart187_7d = latest.get(
+            "smart_187_normalized_change_7d"
         )
 
-        smart187_severity = self.calculate_smart187_severity(
-            latest.get("smart_187_normalized_change_7d")
+        # Long-term: 14-observation changes
+        smart1_14d = latest.get(
+            "smart_1_normalized_change_14d"
+        )
+        smart187_14d = latest.get(
+            "smart_187_normalized_change_14d"
         )
 
-        combined_severity = self._row_severity(latest)
+        # Existing production severity calculation
+        smart1_severity = self.severity_from_thresholds(
+            smart1_7d,
+            self.SMART1_THRESHOLDS
+        )
+
+        smart187_severity = self.severity_from_thresholds(
+            smart187_7d,
+            self.SMART187_THRESHOLDS
+        )
+
+        combined_severity = detector.combined_severity(
+            smart1_7d,
+            smart187_7d,
+            missing=np.nan
+        )
+
+        # Additional 14-observation diagnostic severity
+        smart1_severity_14d = self.severity_from_thresholds(
+            smart1_14d,
+            self.SMART1_THRESHOLDS
+        )
+
+        smart187_severity_14d = self.severity_from_thresholds(
+            smart187_14d,
+            self.SMART187_THRESHOLDS
+        )
+
+        combined_severity_14d = detector.combined_severity(
+            smart1_14d,
+            smart187_14d,
+            missing=np.nan
+        )
+
+        
 
         return {
+            # Existing production outputs
             "smart_1_severity": smart1_severity,
             "smart_187_severity": smart187_severity,
-            "combined_severity": combined_severity
+            "combined_severity": combined_severity,
+
+            # New diagnostic outputs
+            "smart_1_severity_14d": smart1_severity_14d,
+            "smart_187_severity_14d": smart187_severity_14d,
+            "combined_severity_14d": combined_severity_14d,
+
+            # Raw temporal evidence
+            "smart_1_change_7d": smart1_7d,
+            "smart_187_change_7d": smart187_7d,
+            "smart_1_change_14d": smart1_14d,
+            "smart_187_change_14d": smart187_14d
         }
+
 
     def _calculate_streak(self):
         """
@@ -416,6 +475,47 @@ class DigitalTwinStateManager:
                 if degradation is not None
                 else np.nan
             ),
+# New 14-observation fields 
+           "smart_1_severity_14d": (
+                degradation["smart_1_severity_14d"]
+                if degradation is not None
+                else np.nan
+        ),
+
+           "smart_187_severity_14d": (
+                degradation["smart_187_severity_14d"]
+                if degradation is not None
+                else np.nan
+       ),
+
+           "combined_severity_14d": (
+               degradation["combined_severity_14d"]
+               if degradation is not None
+               else np.nan
+       ),
+                   "smart_1_change_7d": (
+                degradation["smart_1_change_7d"]
+                if degradation is not None
+                else np.nan
+            ),
+
+            "smart_187_change_7d": (
+                degradation["smart_187_change_7d"]
+                if degradation is not None
+                else np.nan
+            ),
+
+            "smart_1_change_14d": (
+                degradation["smart_1_change_14d"]
+                if degradation is not None
+                else np.nan
+            ),
+
+            "smart_187_change_14d": (
+                degradation["smart_187_change_14d"]
+                if degradation is not None
+                else np.nan
+            ),
 
             "moderate_plus_streak":
                 persistence["moderate_plus_streak"],
@@ -428,4 +528,6 @@ class DigitalTwinStateManager:
 
             "degradation_evidence_available":
                 persistence["evidence_available"]
+
+            
         }

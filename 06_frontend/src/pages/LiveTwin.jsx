@@ -320,7 +320,44 @@ export default function LiveTwin() {
               sub={`history ${liveState.history_length} obs`}
             />
           </div>
-
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
+            <Metric
+              label="SMART 1 Severity (7 obs.)"
+              value={fmt(liveState.smart_1_severity, 0)}
+              color={liveState.smart_1_severity >= 2 ? COLORS.warn : COLORS.good}
+              sub="Short-term degradation"
+            />
+            <Metric
+              label="SMART 187 Severity (7 obs.)"
+              value={fmt(liveState.smart_187_severity, 0)}
+              color={liveState.smart_187_severity >= 2 ? COLORS.warn : COLORS.good}
+              sub="Short-term degradation"
+            />
+            <Metric
+              label="Combined Severity (7 obs.)"
+              value={fmt(liveState.global_severity, 0)}
+              color={liveState.global_severity >= 2 ? COLORS.warn : COLORS.good}
+              sub="Existing production detector"
+            />
+            <Metric
+              label="SMART 1 Severity (14 obs.)"
+              value={fmt(liveState.smart_1_severity_14d, 0)}
+              color={liveState.smart_1_severity_14d >= 2 ? COLORS.warn : COLORS.good}
+              sub={`Change: ${fmt(liveState.smart_1_change_14d, 1)}`}
+            />
+            <Metric
+              label="SMART 187 Severity (14 obs.)"
+              value={fmt(liveState.smart_187_severity_14d, 0)}
+              color={liveState.smart_187_severity_14d >= 2 ? COLORS.warn : COLORS.good}
+              sub={`Change: ${fmt(liveState.smart_187_change_14d, 1)}`}
+            />
+            <Metric
+              label="Combined Severity (14 obs.)"
+              value={fmt(liveState.combined_severity_14d, 0)}
+              color={liveState.combined_severity_14d >= 2 ? COLORS.warn : COLORS.good}
+              sub="Diagnostic only — not used for warnings"
+            />
+                    </div>
           {/* Adaptation + thresholds + interval detail */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
             <SectionCard title="Online adaptation (Feature 1)" subtitle="RLS residual corrector on the frozen BiLSTM" accent={COLORS.good}>
@@ -337,6 +374,7 @@ export default function LiveTwin() {
               ) : (
                 <div style={{ color: COLORS.subtext, fontSize: 14 }}>No RUL yet (need 30 observations).</div>
               )}
+              
             </SectionCard>
 
             <SectionCard title="Adaptive thresholds (Feature 3)" subtitle="Per-drive noise-scaled bounds (never looser than global)" accent={COLORS.warn}>

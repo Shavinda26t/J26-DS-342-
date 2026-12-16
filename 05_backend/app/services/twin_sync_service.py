@@ -1224,6 +1224,29 @@ def _build_state(serial: str, manager, thresholds) -> dict:
             None if _missing(component_state.get("smart_187_severity"))
             else int(component_state["smart_187_severity"])
         ),
+
+        # 14-observation degradation diagnostics
+        "smart_1_severity_14d": (
+            None if _missing(component_state.get("smart_1_severity_14d"))
+            else int(component_state["smart_1_severity_14d"])
+        ),
+        "smart_187_severity_14d": (
+            None if _missing(component_state.get("smart_187_severity_14d"))
+            else int(component_state["smart_187_severity_14d"])
+        ),
+        "combined_severity_14d": (
+            None if _missing(component_state.get("combined_severity_14d"))
+            else int(component_state["combined_severity_14d"])
+        ),
+        "smart_1_change_14d": (
+            None if not deg or _missing(deg.get("smart_1_change_14d"))
+            else float(deg["smart_1_change_14d"])
+       ),
+       "smart_187_change_14d": (
+            None if not deg or _missing(deg.get("smart_187_change_14d"))
+            else float(deg["smart_187_change_14d"])
+     ),
+
         # Feature 3
         "adaptive_severity": adaptive_severity,
         "acceleration_z": acceleration_z,
