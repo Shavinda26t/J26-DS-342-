@@ -1,0 +1,199 @@
+{
+    "horizon_days": 30,
+    "deployed_threshold": 0.1358,
+    "core_counters": {
+        "smart_5_raw": "reallocated sectors",
+        "smart_187_raw": "reported uncorrectable errors",
+        "smart_197_raw": "current pending sectors"
+    },
+    "unit": "drive-month",
+    "definitions": {
+        "caught": "failing drive flagged on at least one of its positive days",
+        "false_alarm": "non-failing drive flagged on any day of the month",
+        "drive_precision": "caught / (caught + false alarms)",
+        "rule": "core counter rolling std over the window > 0 (it changed)"
+    },
+    "settings": {
+        "A_deployed_nov": {
+            "hybrid: model @ deployed OR rule 30d": {
+                "threshold": 0.1358,
+                "failing_drive_months": 57,
+                "caught": 40,
+                "recall": 0.7018,
+                "false_alarm_drive_months": 421,
+                "false_alarm_rate": 0.0226,
+                "drive_precision": 0.0868,
+                "median_lead_days": 19.0,
+                "recall_ci95_low": 0.5818,
+                "recall_ci95_high": 0.8126,
+                "precision_ci95_low": 0.0611,
+                "precision_ci95_high": 0.1129
+            },
+            "model @ deployed threshold": {
+                "threshold": 0.1358,
+                "failing_drive_months": 57,
+                "caught": 24,
+                "recall": 0.4211,
+                "false_alarm_drive_months": 49,
+                "false_alarm_rate": 0.0026,
+                "drive_precision": 0.3288,
+                "median_lead_days": 14.0,
+                "recall_ci95_low": 0.2951,
+                "recall_ci95_high": 0.5577,
+                "precision_ci95_low": 0.2249,
+                "precision_ci95_high": 0.4429
+            },
+            "rule: core counter changed, 30d": {
+                "threshold": null,
+                "failing_drive_months": 57,
+                "caught": 40,
+                "recall": 0.7018,
+                "false_alarm_drive_months": 413,
+                "false_alarm_rate": 0.0221,
+                "drive_precision": 0.0883,
+                "median_lead_days": 17.0,
+                "recall_ci95_low": 0.5714,
+                "recall_ci95_high": 0.8164,
+                "precision_ci95_low": 0.0619,
+                "precision_ci95_high": 0.1164
+            }
+        },
+        "B_pooled_out_of_time": {
+            "hybrid: model @ deployed OR rule 30d": {
+                "threshold": 0.1358,
+                "failing_drive_months": 146,
+                "caught": 113,
+                "recall": 0.774,
+                "false_alarm_drive_months": 1199,
+                "false_alarm_rate": 0.0214,
+                "drive_precision": 0.0861,
+                "median_lead_days": 16.0,
+                "recall_ci95_low": 0.7049,
+                "recall_ci95_high": 0.8421,
+                "precision_ci95_low": 0.0708,
+                "precision_ci95_high": 0.1024
+            },
+            "model @ deployed threshold": {
+                "threshold": 0.1358,
+                "failing_drive_months": 146,
+                "caught": 73,
+                "recall": 0.5,
+                "false_alarm_drive_months": 146,
+                "false_alarm_rate": 0.0026,
+                "drive_precision": 0.3333,
+                "median_lead_days": 10.0,
+                "recall_ci95_low": 0.4193,
+                "recall_ci95_high": 0.5809,
+                "precision_ci95_low": 0.2692,
+                "precision_ci95_high": 0.4074
+            },
+            "rule: core counter changed, 30d": {
+                "threshold": null,
+                "failing_drive_months": 146,
+                "caught": 113,
+                "recall": 0.774,
+                "false_alarm_drive_months": 1170,
+                "false_alarm_rate": 0.0209,
+                "drive_precision": 0.0881,
+                "median_lead_days": 15.0,
+                "recall_ci95_low": 0.7078,
+                "recall_ci95_high": 0.8417,
+                "precision_ci95_low": 0.0727,
+                "precision_ci95_high": 0.1049
+            }
+        }
+    },
+    "silent_failures": [
+        {
+            "setting": "A_deployed_nov",
+            "failing_drive_months": 57,
+            "silent_no_core_counter_change": 17,
+            "silent_share": 0.2982,
+            "max_recall_from_core_counters": 0.7018,
+            "model_missed": 33,
+            "model_missed_with_counter_change": 16,
+            "model_missed_silent": 17
+        },
+        {
+            "setting": "B_pooled_out_of_time",
+            "failing_drive_months": 146,
+            "silent_no_core_counter_change": 33,
+            "silent_share": 0.226,
+            "max_recall_from_core_counters": 0.774,
+            "model_missed": 73,
+            "model_missed_with_counter_change": 40,
+            "model_missed_silent": 33
+        }
+    ],
+    "two_tier": {
+        "definition": {
+            "URGENT": "model risk >= deployed threshold",
+            "WATCH": "a core error counter changed in the last 30 days, model below threshold",
+            "NONE": "neither"
+        },
+        "tiers": [
+            {
+                "setting": "A_deployed_nov",
+                "tier": "URGENT",
+                "drive_months": 73,
+                "failing_drive_months": 24,
+                "share_of_failing_drives": 0.4211,
+                "healthy_drive_months": 49,
+                "share_of_healthy_drives": 0.0026,
+                "precision": 0.3288
+            },
+            {
+                "setting": "A_deployed_nov",
+                "tier": "WATCH",
+                "drive_months": 388,
+                "failing_drive_months": 16,
+                "share_of_failing_drives": 0.2807,
+                "healthy_drive_months": 372,
+                "share_of_healthy_drives": 0.0199,
+                "precision": 0.0412
+            },
+            {
+                "setting": "A_deployed_nov",
+                "tier": "NONE",
+                "drive_months": 18249,
+                "failing_drive_months": 17,
+                "share_of_failing_drives": 0.2982,
+                "healthy_drive_months": 18232,
+                "share_of_healthy_drives": 0.9774,
+                "precision": 0.0009
+            },
+            {
+                "setting": "B_pooled_out_of_time",
+                "tier": "URGENT",
+                "drive_months": 219,
+                "failing_drive_months": 73,
+                "share_of_failing_drives": 0.5,
+                "healthy_drive_months": 146,
+                "share_of_healthy_drives": 0.0026,
+                "precision": 0.3333
+            },
+            {
+                "setting": "B_pooled_out_of_time",
+                "tier": "WATCH",
+                "drive_months": 1093,
+                "failing_drive_months": 40,
+                "share_of_failing_drives": 0.274,
+                "healthy_drive_months": 1053,
+                "share_of_healthy_drives": 0.0188,
+                "precision": 0.0366
+            },
+            {
+                "setting": "B_pooled_out_of_time",
+                "tier": "NONE",
+                "drive_months": 54802,
+                "failing_drive_months": 33,
+                "share_of_failing_drives": 0.226,
+                "healthy_drive_months": 54769,
+                "share_of_healthy_drives": 0.9786,
+                "precision": 0.0006
+            }
+        ]
+    },
+    "note": "Evaluation only; the deployed model and threshold are unchanged.",
+    "runtime_seconds": 321.0
+}
