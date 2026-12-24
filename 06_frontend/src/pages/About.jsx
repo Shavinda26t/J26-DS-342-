@@ -35,7 +35,7 @@ const MODULES = [
     icon: IconNetwork,
     tone: 'green',
     title: 'Component 3 — Causal XAI',
-    description: 'PCMCI causal discovery plus SHAP for root-cause panels and evidence-ranked factors.',
+    description: 'PCMCI causal discovery plus SHAP for leading-indicator panels and evidence-ranked factors.',
   },
   {
     icon: IconShield,

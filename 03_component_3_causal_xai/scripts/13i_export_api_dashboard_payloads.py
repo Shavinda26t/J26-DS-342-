@@ -430,7 +430,7 @@ component_metadata = {
             "The exported results distinguish predictive "
             "attribution, stable temporal relationships, "
             "and matched observational failure-risk evidence. "
-            "They support root-cause-oriented reasoning but "
+            "They identify causally supported leading indicators but "
             "do not prove physical causation."
         ),
 }
@@ -1203,7 +1203,7 @@ component3_payload = {
             ),
 
             (
-                "Fleet-level root-cause evidence must not "
+                "Fleet-level leading-indicator evidence must not "
                 "be interpreted as proof that a factor physically "
                 "caused failure in an individual HDD."
             ),
@@ -1287,7 +1287,7 @@ dashboard_payload = {
 
     "interpretation_warning":
         (
-            "Root-cause classifications integrate "
+            "Leading-indicator classifications integrate "
             "predictive, temporal, and matched "
             "observational evidence. They do not "
             "constitute proof of physical causation."
@@ -1473,7 +1473,7 @@ field_manifest = pd.DataFrame(
 
             "meaning":
                 (
-                    "Fleet-level integrated root-cause "
+                    "Fleet-level integrated leading-indicator "
                     "candidate evidence"
                 ),
         },

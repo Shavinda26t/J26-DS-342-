@@ -11,7 +11,7 @@
         "feature_count": 176,
         "factor_count": 16
     },
-    "local_explanation": "FN representative HDD Important local contributions pushing the model away from the failure output included Write Workload, Drive Temperature, Read Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level root-cause candidates. Reported Uncorrectable Errors is the high-priority fleet-level root-cause candidate, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as root-cause-oriented support rather than proof of an individual physical causal mechanism.",
+    "local_explanation": "FN representative HDD Important local contributions pushing the model away from the failure output included Write Workload, Drive Temperature, Read Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level leading indicators. Reported Uncorrectable Errors is the high-priority fleet-level leading indicator, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
     "top_local_factors": [
         {
             "case_type": "FN",

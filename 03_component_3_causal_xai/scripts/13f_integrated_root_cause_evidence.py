@@ -1417,7 +1417,7 @@ def build_integrated_explanation(
         sections.append(
 
             "Overall, this is a high-priority "
-            "root-cause candidate because predictive "
+            "leading indicator because predictive "
             "evidence is complemented by strong matched "
             "failure-risk evidence. The conclusion "
             "remains observational rather than proof "
@@ -1446,7 +1446,7 @@ def build_integrated_explanation(
         sections.append(
 
             "Overall, this remains an exploratory "
-            "root-cause candidate because the matched "
+            "leading indicator because the matched "
             "effect analysis contained very few "
             "failure outcomes."
         )
@@ -1475,7 +1475,7 @@ def build_integrated_explanation(
         sections.append(
 
             "Overall, this factor is retained as an "
-            "explanatory signal, but root-cause "
+            "explanatory signal, but any causal "
             "interpretation should wait for semantic "
             "validation."
         )
@@ -1749,7 +1749,7 @@ stream_summary.to_csv(
 metadata = {
 
     "framework_name":
-        "Integrated Causal-XAI Root-Cause Evidence Framework",
+        "Integrated Causal-XAI Failure Risk-Factor Evidence Framework",
 
     "evidence_streams":
         [
@@ -1770,9 +1770,11 @@ metadata = {
 
     "root_cause_language":
         (
-            "Root-cause candidate / supporting factor "
+            "Leading indicator / supporting factor "
             "language is used because observational data "
-            "cannot prove physical causation."
+            "cannot prove physical causation, and error "
+            "counters may be symptoms of an unmeasured "
+            "physical defect rather than its root cause."
         ),
 
     "shap_interpretation":

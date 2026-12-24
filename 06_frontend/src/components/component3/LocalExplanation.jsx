@@ -146,7 +146,7 @@ const LocalExplanation = () => {
                     <th>Local Direction</th>
                     <th>SHAP Share</th>
                     <th>Dominant SMART Metric</th>
-                    <th>Fleet Root-Cause Alignment</th>
+                    <th>Fleet Leading-Indicator Alignment</th>
                   </tr>
                 </thead>
                 <tbody>

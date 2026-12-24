@@ -171,7 +171,7 @@ def get_figures_metadata() -> List[Dict[str, Any]]:
         "integrated-evidence": "Integrated Factor Evidence Overview",
         "matched-att": "Matched ATT Forest Plot",
         "pcmci-network": "PCMCI Stable Temporal Network",
-        "degradation-pathway": "Degradation Root-Cause Pathway",
+        "degradation-pathway": "Degradation and Failure Risk-Factor Pathway",
         "evidence-classes": "Integrated Evidence Class Summary"
     }
 

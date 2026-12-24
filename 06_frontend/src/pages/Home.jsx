@@ -62,7 +62,7 @@ const STEPS = [
   {
     icon: IconSparkles,
     title: 'Explain',
-    description: 'Causal discovery and SHAP analysis surface root causes, not just raw failure probabilities.',
+    description: 'Causal discovery and SHAP analysis surface causally supported leading indicators, not just raw failure probabilities.',
   },
   {
     icon: IconRefreshCw,
@@ -117,7 +117,7 @@ const Home = () => {
               <div className="ui-hero__stat-label">Twin simulation</div>
             </div>
             <div className="ui-hero__stat">
-              <div className="ui-hero__stat-value">Root-cause</div>
+              <div className="ui-hero__stat-value">Causal</div>
               <div className="ui-hero__stat-label">Explainable alerts</div>
             </div>
             <div className="ui-hero__stat">

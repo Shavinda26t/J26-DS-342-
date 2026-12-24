@@ -33,7 +33,7 @@ const RootCausePanel = ({ candidates = [] }) => {
   return (
     <div>
       <div className="section-header">
-        <h2 className="section-title">Root-Cause Candidate Hierarchy</h2>
+        <h2 className="section-title">Leading-Indicator Hierarchy</h2>
         <span className="badge badge-purple">Integrated Observational Evidence</span>
       </div>
 
@@ -81,7 +81,7 @@ const RootCausePanel = ({ candidates = [] }) => {
 
               <div style={{ fontSize: '0.85rem', color: '#cbd5e1', lineHeight: '1.4' }}>
                 {item.classification === 'HIGH_PRIORITY_ROOT_CAUSE_CANDIDATE' && (
-                  <p>Primary driver combining high predictive attribution with strong matched failure-risk evidence.</p>
+                  <p>Strongest leading indicator, combining high predictive attribution with strong matched failure-risk evidence.</p>
                 )}
                 {item.classification === 'SUPPORTING_DEGRADATION_FACTOR' && (
                   <p>Upstream degradation indicator providing precursor temporal signal to uncorrectable sector errors.</p>

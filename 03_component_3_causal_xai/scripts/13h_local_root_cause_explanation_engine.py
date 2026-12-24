@@ -1592,7 +1592,7 @@ def process_local_case(
         explanation_parts.append(
 
             "The local prediction therefore aligns "
-            "with fleet-level root-cause-oriented "
+            "with fleet-level leading-indicator "
             f"evidence for {aligned_names}."
         )
 
@@ -1604,7 +1604,7 @@ def process_local_case(
             "The strongest local prediction drivers "
             "do not provide direct instance-level "
             "confirmation of the fleet-level "
-            "root-cause candidates."
+            "leading indicators."
         )
 
 
@@ -1644,7 +1644,7 @@ def process_local_case(
                 "toward the model's failure output "
                 "for this HDD and is also the "
                 "high-priority fleet-level "
-                "root-cause candidate."
+                "leading indicator."
             )
 
 
@@ -1657,8 +1657,8 @@ def process_local_case(
             explanation_parts.append(
 
                 f"{row['factor_name']} is the "
-                "high-priority fleet-level root-cause "
-                "candidate, but for this particular "
+                "high-priority fleet-level leading "
+                "indicator, but for this particular "
                 "HDD its local SHAP contribution did "
                 "not push the model toward failure."
             )
@@ -1669,8 +1669,8 @@ def process_local_case(
             explanation_parts.append(
 
                 f"{row['factor_name']} is the "
-                "high-priority fleet-level root-cause "
-                "candidate, while its local SHAP "
+                "high-priority fleet-level leading "
+                "indicator, while its local SHAP "
                 "representations showed mixed "
                 "direction for this HDD."
             )
@@ -1685,7 +1685,7 @@ def process_local_case(
         "This explanation separates instance-level "
         "predictive attribution from fleet-level "
         "temporal and matched observational evidence. "
-        "It should be interpreted as root-cause-oriented "
+        "It should be interpreted as leading-indicator "
         "support rather than proof of an individual "
         "physical causal mechanism."
     )
