@@ -102,6 +102,19 @@ def test_pathways_have_endpoints_and_lag(dashboard):
         assert 1 <= pathway["strongest_lag_days"] <= 7
 
 
+def test_reported_lag_has_a_consistent_direction(dashboard):
+    # A lag whose sign flips between PCMCI seeds has no stable direction, so
+    # it may be reported only when the pair has no sign-consistent lag.
+    for pathway in dashboard["temporal_pathways"]:
+        stable = [int(x) for x in str(pathway["stable_lags_days"]).split(";")]
+        assert int(pathway["strongest_lag_days"]) in stable
+        if pathway["strongest_lag_rule"] == "LARGEST_MAGNITUDE_AMONG_SIGN_CONSISTENT_LAGS":
+            assert pathway["strongest_sign_consistency"] == 1.0
+        else:
+            assert pathway["strongest_lag_rule"] == "LARGEST_MAGNITUDE_NO_SIGN_CONSISTENT_LAG"
+            assert pathway["minimum_sign_consistency_across_stable_lags"] < 1.0
+
+
 def test_matched_evidence_agrees_with_att_summary(dashboard):
     summary = pd.read_csv(require(ATT_SUMMARY_FILE))
     published = {

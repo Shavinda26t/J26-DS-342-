@@ -37,7 +37,8 @@ const parseFeature = (feature) => {
   return parts.join(' · ');
 };
 
-const HORIZONS = ['7d', '14d', '30d'];
+// The thesis uses the 30-day model only.
+const HORIZONS = ['30d'];
 
 const simpleLabelStyle = {
   fontSize: '0.66rem',
@@ -416,7 +417,7 @@ const PredictPanel = ({ onPredictionChange }) => {
               </div>
             </div>
 
-            <div className="evidence-metrics" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
+            <div className="evidence-metrics" style={{ gridTemplateColumns: '1fr' }}>
               {HORIZONS.map((h) => (
                 <RiskCard key={h} horizon={h} risk={pred.risks[h]} />
               ))}

@@ -567,7 +567,8 @@ const Dashboard = () => {
                           {n(primaryMatched.cluster_bootstrap_95ci_pp?.[1], 0)} percentage points.
                           We also see this in the data over time:{' '}
                           {pathway ? pathway.source_factor_name : 'Reallocated Sectors'} tends to
-                          change about {n(pathway?.strongest_lag_days, 0)} days before{' '}
+                          change about {n(pathway?.strongest_lag_days, 0)} day
+                          {Number(pathway?.strongest_lag_days) === 1 ? '' : 's'} before{' '}
                           {primary.factor_name} does, and that pattern held up when we re-ran the
                           analysis on different samples of drives.
                         </p>

@@ -15,5 +15,5 @@
         "pr_auc_max": 0.20131563937518085,
         "lift_mean": 131.20232184690235
     },
-    "runtime_seconds": 727.6
+    "runtime_seconds": 512.1
 }

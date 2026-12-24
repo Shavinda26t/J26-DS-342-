@@ -22,8 +22,9 @@ physical causation.
   manufacturer and firmware confounding.
 - **Splits:** event-aware and time-ordered. Train is Aug–Sep 2025, validation is
   Oct 2025, test is Nov 2025.
-- **Horizons:** failure within 7, 14 and 30 days. SHAP, causal effects and
-  integration use the 30-day horizon.
+- **Horizon:** failure within 30 days. Labelling, splitting and `09b` can also
+  produce 7- and 14-day versions, which were explored during development. The
+  thesis, the reported results and the dashboard use the 30-day model only.
 
 ## Setup
 
@@ -83,11 +84,11 @@ is a gate: look at its report before going on.
 | Script | Purpose | Main output |
 |---|---|---|
 | `09a_reference_model_readiness.py` | **audit**: check the feature matrix before training | `data/interim/reference_model_readiness/` |
-| `09b_train_xgboost_reference.py` | Train the baseline XGBoost. **Run once per horizon**: set `HORIZON = 7`, then `14`, then `30` at the top of the script | `models/reference_model/{h}d/`, `results/reference_model/{h}d/` |
+| `09b_train_xgboost_reference.py` | Train the baseline XGBoost. Set `HORIZON = 30` at the top of the script (7 and 14 are supported but not used) | `models/reference_model/30d/`, `results/reference_model/30d/` |
 | `09c_tune_xgboost_30d.py` | Optuna tuning for 30 days (comparison only; SHAP uses the 09b model) | `models/tuned_reference_model/30d/`, `results/tuned_reference_model/30d/` |
-| `14_reference_model_metrics_by_month.py` | Validation and test metrics by month for every horizon | `results/reference_model/metrics_by_month_summary.csv` |
-| `14b_reference_model_operational_report.py` | Lift over base rate, drive-cluster bootstrap CIs, daily top-K alert metrics, and a 30d rolling-origin backtest (evaluation only) | `results/reference_model/operational_report/` |
-| `15_retrain_reference_early_stopping.py` | Early-stopping retrain experiment for every horizon (comparison only) | `results/reference_model_retrain/` |
+| `14_reference_model_metrics_by_month.py` | Validation and test metrics by month for each trained horizon | `results/reference_model/metrics_by_month_summary.csv` |
+| `14b_reference_model_operational_report.py` | 30-day model: lift over base rate, drive-cluster bootstrap CIs, daily top-K alert metrics, and a rolling-origin backtest (evaluation only) | `results/reference_model/operational_report/` |
+| `15_retrain_reference_early_stopping.py` | Early-stopping retrain experiment (comparison only) | `results/reference_model_retrain/` |
 
 ### Stage 5: SHAP explanations (30-day horizon)
 
@@ -95,6 +96,7 @@ is a gate: look at its report before going on.
 |---|---|---|
 | `10a_global_shap_30d.py` | Global SHAP importance, population-wide and failure-focused | `results/shap/30d/`, `figures/shap/30d/` |
 | `10b_local_shap_30d.py` | Local SHAP for representative drives | `results/shap/30d/local/` |
+| `16b_shap_stability_30d.py` | Stability of SHAP explanations across retrained models and across consecutive days (evaluation only) | `results/shap/30d/stability/` |
 
 ### Stage 6: Temporal causal discovery (PCMCI)
 
@@ -117,6 +119,7 @@ is a gate: look at its report before going on.
 | `12f_history_corrected_incident_matching.py` | Match each new error incident to a control with the same state on the same date, with error history corrected | `data/processed/causal_effect/matched_risksets_refined/` |
 | `12g_estimate_matched_att.py` | Matched ATT risk difference, 20,000-iteration bootstrap, exact McNemar test | `results/causal_effect/matched_att/` |
 | `12h_clustered_att_robustness.py` | Cluster bootstrap that accounts for reused controls | `results/causal_effect/matched_att_robustness/` |
+| `16a_matched_att_sensitivity.py` | E-value sensitivity of the matched ATT to unmeasured confounding, next to post-matching covariate balance | `results/causal_effect/sensitivity/` |
 
 `12d_prepare_incident_risksets.py` and `12e_date_aware_riskset_matching.py`
 are the first matching attempt. `12f` replaced them: it rebuilds each
@@ -157,13 +160,14 @@ python scripts/08a_split_readiness_audit.py
 python scripts/08b_create_event_aware_splits.py
 python scripts/08c_feature_leakage_audit.py
 python scripts/09a_reference_model_readiness.py
-python scripts/09b_train_xgboost_reference.py   # HORIZON = 7, then 14, then 30
+python scripts/09b_train_xgboost_reference.py   # HORIZON = 30
 python scripts/09c_tune_xgboost_30d.py           # optional comparison
 python scripts/14_reference_model_metrics_by_month.py
 python scripts/14b_reference_model_operational_report.py
 python scripts/15_retrain_reference_early_stopping.py  # optional comparison
 python scripts/10a_global_shap_30d.py
 python scripts/10b_local_shap_30d.py
+python scripts/16b_shap_stability_30d.py      # after 14b
 python scripts/11a_prepare_causal_dataset.py
 python scripts/11b_finalize_causal_variables.py
 python scripts/11c_panel_causal_readiness_audit.py
@@ -176,6 +180,7 @@ python scripts/12c_propensity_overlap_balance.py
 python scripts/12f_history_corrected_incident_matching.py
 python scripts/12g_estimate_matched_att.py
 python scripts/12h_clustered_att_robustness.py
+python scripts/16a_matched_att_sensitivity.py
 python scripts/13a_evidence_source_audit.py
 python scripts/13b_create_canonical_factor_mapping.py
 python scripts/13c_global_shap_factor_aggregation.py
@@ -199,21 +204,17 @@ python scripts/13i_export_api_dashboard_payloads.py
 
 ## Key results (current artifacts)
 
-**Reference model (`results/reference_model/operational_report/`)**
+**30-day reference model (`results/reference_model/operational_report/`)**
 
-Failures are rare (0.04–0.16% of drive-days), so PR-AUC is shown next to its
+Failures are rare (0.11–0.16% of drive-days), so PR-AUC is shown next to its
 lift over the base rate. The 95% intervals come from a bootstrap that
-resamples whole drives, because only 37–57 drives fail in each evaluation
+resamples whole drives, because only 49–57 drives fail in each evaluation
 month.
 
-| Horizon | Split (month) | PR-AUC [95% CI] | Lift over base rate | Failing drives |
+| Split (month) | PR-AUC [95% CI] | Lift over base rate | ROC-AUC | Failing drives |
 |---|---|---|---|---|
-| 7 days | Validation (Oct) | 0.155 [0.065–0.277] | 375× | 41 |
-| 7 days | Test (Nov) | 0.031 [0.009–0.074] | 87× | 37 |
-| 14 days | Validation (Oct) | 0.129 [0.059–0.236] | 179× | 43 |
-| 14 days | Test (Nov) | 0.056 [0.021–0.126] | 73× | 46 |
-| 30 days | Validation (Oct) | 0.139 [0.070–0.236] | 121× | 49 |
-| 30 days | Test (Nov) | 0.096 [0.046–0.182] | 59× | 57 |
+| Validation (Oct) | 0.139 [0.070–0.236] | 121× | 0.83 | 49 |
+| Test (Nov) | 0.096 [0.046–0.182] | 59× | 0.76 | 57 |
 
 **Operational view, 30 days, test month.** Each day, an operator checks the
 K drives with the highest predicted risk, out of about 18,600:
@@ -248,8 +249,6 @@ How to read these results:
   in 4 flags is a drive that fails within 30 days, roughly 170× the base rate.
   Recall is the limit: about half of failing drives are never ranked highly,
   which fits drives that fail without warning in their SMART data.
-- **The 7-day horizon is the weakest.** Its test PR-AUC interval reaches down
-  to about 0.01.
 - **Recent data helps.** Retrained with October included, the model scores
   0.133 on November, against 0.096 for the deployed model, which was trained
   on Aug–Sep. The intervals overlap, so this suggests rather than proves that
@@ -257,31 +256,68 @@ How to read these results:
 
 **Matched ATT, failure within 30 days (`results/causal_effect/matched_att/`)**
 
-| Treatment (new event) | Matched pairs | Treated / control failures | ATT (pp) | 95% cluster-bootstrap CI (pp) |
-|---|---|---|---|---|
-| Reported uncorrectable errors | 212 | 30 / 0 | +14.2 | 9.5 – 19.0 |
-| Reallocated sectors | 318 | 7 / 1 | +1.9 | 0.3 – 3.7 |
-| Pending sectors | 47 | 3 / 0 | +6.4 | 0.0 – 14.6 (sparse) |
+| Treatment (new event) | Matched pairs | Treated / control failures | ATT (pp) | 95% cluster-bootstrap CI (pp) | McNemar exact p | E-value, lower CI limit |
+|---|---|---|---|---|---|---|
+| Reported uncorrectable errors | 212 | 30 / 0 | +14.2 | 9.5 – 19.0 | < 0.001 | 14.8 |
+| Reallocated sectors | 318 | 7 / 1 | +1.9 | 0.3 – 3.7 | 0.070 | 1.0 |
+| Pending sectors | 47 | 3 / 0 | +6.4 | 0.0 – 14.6 (sparse) | 0.250 | 1.0 |
 
-**Stable PCMCI degradation pathway:** reallocated sectors → reported
-uncorrectable errors at a 3-day lag. Most other stable links connect
-workload, load-cycle and temperature variables.
+**Sensitivity to unmeasured confounding (`results/causal_effect/sensitivity/`).**
+After matching, all 16 baseline covariates (age, temperature, read and write
+workload, activity counters, day before the event) have |SMD| < 0.1 (largest
+0.086). The E-value is the minimum risk ratio an unmeasured confounder would
+need with both the treatment and 30-day failure, beyond those covariates, to
+explain the effect away. For new uncorrectable errors it is 14.8 for the lower
+95% limit (5.0 with the conservative square-root conversion of the matched-pair
+odds ratio) and above 100 for the point estimate. The reallocated and pending
+intervals already include no effect, so their E-value is 1.
+
+**SHAP stability, 30 days (`results/shap/30d/stability/`).** All models
+explain the same November rows (908 failure rows, 5,000 sampled non-failure
+rows). Shown at the level of the 16 canonical factors; a factor's importance
+here is the absolute value of its features' summed SHAP values. The
+dashboard's consensus ranking (`13c`) instead adds the features' mean absolute
+SHAP values, so ranks differ slightly between the two.
+
+| Comparison | Factor importance, Spearman ρ | Top-5 factors shared | Same top factor, failing drive-days (median) |
+|---|---|---|---|
+| Random seed: deployed vs 3 retrained seeds | 0.985–0.997 | 5 of 5 | 79% |
+| Training period: Aug-only and Aug–Oct vs Aug–Sep | 0.90–0.98 | 4–5 of 5 | 39% |
+| Consecutive days, deployed model, 118 drives | – | 90% overlap | 90% |
+
+The fleet-level explanation is stable. Per-drive explanations are steady day
+to day but change when the model is retrained on different months. At the
+level of the 176 individual features only 5–7 of the top 10 are shared across
+training periods, so explanations are reported per factor.
+
+**Stable PCMCI degradation pathway:** an increase in reallocated sectors is
+followed by an increase in reported uncorrectable errors the next day
+(positive in all 5 seeds, median partial correlation 0.07). The pair is also
+linked at lags of 3 and 4 days in every seed, but with a negative sign in 4 of
+5 seeds, which fits errors arriving in bursts. The exports label this pair
+`MIXED_ACROSS_LAGS`, and their `strongest_lag_days` (3) picks the lag with
+the largest absolute value, regardless of sign. Most other stable links
+connect workload, load-cycle and temperature variables.
 
 ## Interpreting the results
 
-- The matched ATT treats an error event as the "treatment". Those events are
-  probably symptoms of a hidden physical defect that matching on observed SMART
-  values cannot adjust for. The right reading is "causally supported leading
+- The matched ATT treats an error event as the "treatment". Only a strong
+  unmeasured factor (E-value 14.8) could explain the uncorrectable-error effect
+  away, and the most plausible one is a hidden physical defect that causes both
+  the error and the failure. The right reading is "causally supported leading
   indicator", not a proven physical root cause.
 - Failure is not a node in the PCMCI graph, so the temporal evidence describes
   how degradation spreads between SMART attributes. It does not show direct
   links to failure. The two causal streams form a chain: PCMCI shows reallocated
-  sectors → reported uncorrectable errors (3-day lag), and the matched ATT shows
+  sectors → reported uncorrectable errors (next day), and the matched ATT shows
   that new uncorrectable errors raise 30-day failure risk (+14.2 pp). Each link
   rests on its own assumptions.
-- The predictive and causal evidence overlap only partly. The SHAP top-10 is
-  dominated by variability features (SMART 187, 1, 241/242, 194), while the
-  causal evidence centres on error counters. This gap is a finding in itself.
+- The predictive and causal evidence overlap only partly. Both point to
+  reported uncorrectable errors (2nd by summed SHAP, 5th–6th in the `13c`
+  consensus; the only treatment with a clear matched effect). The model's
+  other leading factors, temperature and workload, were not tested as
+  treatments and have no PCMCI link to failure, so they are neither confirmed
+  nor refuted causally.
 
 ## Backend integration
 
@@ -301,6 +337,7 @@ python -m pytest tests
 | `test_split_integrity.py` | Splits cover the expected months in time order; drives that fail in a later split never appear in an earlier one (the 08b rule) |
 | `test_matched_pairs.py` | Every match set is one treated + one control drive on the same date, with the same exact state and the right treatment flags; the published ATT recomputes from the pairs |
 | `test_api_exports.py` | Exports keep the fields the backend and frontend read; headline numbers agree across payloads and with the ATT summary; representative cases are labelled consistently |
+| `test_sensitivity_and_stability.py` | E-values follow their formula and the matched-pair counts; all covariates are balanced after matching; the SHAP stability summary is well formed and anchored on the deployed model, with no duplicate model in a comparison group |
 
 The split and matching tests read git-ignored data under `data/` and skip
 when it is missing. The export tests read committed JSON and always run.

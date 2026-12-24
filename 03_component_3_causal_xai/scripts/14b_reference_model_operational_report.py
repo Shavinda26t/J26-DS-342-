@@ -2,9 +2,10 @@
 Step 14b: operational performance report for the reference model.
 
 Puts the baseline XGBoost results (09b) in terms that fit a rare-event
-problem:
+problem. The thesis uses the 30-day model only; 7- and 14-day models are
+not reported.
 
-  Part A, every horizon, validation and test, using the deployed models:
+  Part A, 30-day horizon, validation and test, using the deployed model:
     - PR-AUC as lift over the base rate (PR-AUC / prevalence)
     - 95% drive-cluster bootstrap CI for PR-AUC (serials are resampled,
       because rows from one drive are not independent)
@@ -12,7 +13,7 @@ problem:
       then report row precision, lift, and drive-level detection of failing
       drives with their lead time before failure
 
-  Part B, 30-day horizon only: rolling-origin backtest.
+  Part B, 30-day horizon: rolling-origin backtest.
     The 09b hyperparameters are retrained on an expanding window and scored
     on the next month, which gives three out-of-time months instead of one.
     The same rule as 08b applies: any drive with a positive label in the
@@ -44,7 +45,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 DATASET_ID = "ST12000NM0008_Q3_Q4"
 
-HORIZONS = [7, 14, 30]
+HORIZONS = [30]
 
 EVAL_SPLITS = ["validation", "test"]
 
@@ -221,7 +222,7 @@ def alert_budget_rows(df, target, prob_col, label):
 
 
 # ==========================================================
-# PART A: DEPLOYED MODELS, EVERY HORIZON
+# PART A: DEPLOYED 30-DAY MODEL
 # ==========================================================
 
 start = time.time()

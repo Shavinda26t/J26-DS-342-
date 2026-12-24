@@ -5,7 +5,7 @@
         "prediction_horizon_days": 30,
         "model_context": "XGBoost reference failure-risk model",
         "api_schema_version": "1.0",
-        "generated_at_utc": "2026-12-24T05:44:32.241711+00:00",
+        "generated_at_utc": "2026-12-24T06:54:34.733153+00:00",
         "evidence_framework": {
             "predictive": "Global and local SHAP",
             "temporal": "PCMCI repeated stability analysis",
@@ -80,9 +80,9 @@
                 "stable_cross_factor_degree": 1,
                 "connectivity_class": "LIMITED_STABLE_TEMPORAL_LINKS",
                 "strongest_relation": "Reallocated Sectors -> Reported Uncorrectable Errors",
-                "strongest_magnitude": 0.0725918607646391,
+                "strongest_magnitude": 0.0662813711039224,
                 "degradation_pathway_available": true,
-                "degradation_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s))"
+                "degradation_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 1 day(s))"
             },
             "matched_failure_risk_evidence": {
                 "available": true,
@@ -96,7 +96,7 @@
                 "evidence_stream_count": 3,
                 "classification": "HIGH_PRIORITY_ROOT_CAUSE_CANDIDATE",
                 "root_cause_candidate": true,
-                "explanation": "Reported Uncorrectable Errors ranked #6 in the global SHAP factor consensus, representing 8.65% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. PCMCI stability analysis identified 1 stable cross-factor temporal connection(s) involving this factor. Its strongest stable temporal relationship was Reallocated Sectors -> Reported Uncorrectable Errors. A degradation-focused temporal pathway was observed: Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s)). The matched incident analysis estimated a 14.15 percentage-point 30-day failure-risk difference (clustered-bootstrap 95% CI 9.52 to 19.05). Overall, this is a high-priority leading indicator because predictive evidence is complemented by strong matched failure-risk evidence. The conclusion remains observational rather than proof of physical causation."
+                "explanation": "Reported Uncorrectable Errors ranked #6 in the global SHAP factor consensus, representing 8.65% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. PCMCI stability analysis identified 1 stable cross-factor temporal connection(s) involving this factor. Its strongest stable temporal relationship was Reallocated Sectors -> Reported Uncorrectable Errors. A degradation-focused temporal pathway was observed: Reallocated Sectors -> Reported Uncorrectable Errors (lag 1 day(s)). The matched incident analysis estimated a 14.15 percentage-point 30-day failure-risk difference (clustered-bootstrap 95% CI 9.52 to 19.05). Overall, this is a high-priority leading indicator because predictive evidence is complemented by strong matched failure-risk evidence. The conclusion remains observational rather than proof of physical causation."
             }
         },
         {
@@ -115,9 +115,9 @@
                 "stable_cross_factor_degree": 1,
                 "connectivity_class": "LIMITED_STABLE_TEMPORAL_LINKS",
                 "strongest_relation": "Reallocated Sectors -> Reported Uncorrectable Errors",
-                "strongest_magnitude": 0.0725918607646391,
+                "strongest_magnitude": 0.0662813711039224,
                 "degradation_pathway_available": true,
-                "degradation_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s))"
+                "degradation_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 1 day(s))"
             },
             "matched_failure_risk_evidence": {
                 "available": true,
@@ -131,7 +131,7 @@
                 "evidence_stream_count": 3,
                 "classification": "SUPPORTING_DEGRADATION_FACTOR",
                 "root_cause_candidate": true,
-                "explanation": "Reallocated Sectors ranked #9 in the global SHAP factor consensus, representing 5.60% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. PCMCI stability analysis identified 1 stable cross-factor temporal connection(s) involving this factor. Its strongest stable temporal relationship was Reallocated Sectors -> Reported Uncorrectable Errors. A degradation-focused temporal pathway was observed: Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s)). The matched incident analysis estimated a 1.89 percentage-point 30-day failure-risk difference (clustered-bootstrap 95% CI 0.31 to 3.74). Overall, this is a supporting degradation factor. The direction of matched failure-risk evidence is supportive, but statistical uncertainty prevents a strong direct-cause conclusion."
+                "explanation": "Reallocated Sectors ranked #9 in the global SHAP factor consensus, representing 5.60% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. PCMCI stability analysis identified 1 stable cross-factor temporal connection(s) involving this factor. Its strongest stable temporal relationship was Reallocated Sectors -> Reported Uncorrectable Errors. A degradation-focused temporal pathway was observed: Reallocated Sectors -> Reported Uncorrectable Errors (lag 1 day(s)). The matched incident analysis estimated a 1.89 percentage-point 30-day failure-risk difference (clustered-bootstrap 95% CI 0.31 to 3.74). Overall, this is a supporting degradation factor. The direction of matched failure-risk evidence is supportive, but statistical uncertainty prevents a strong direct-cause conclusion."
             }
         },
         {
@@ -631,10 +631,13 @@
             "source_factor_name": "Reallocated Sectors",
             "target_factor_id": "REPORTED_UNCORRECTABLE",
             "target_factor_name": "Reported Uncorrectable Errors",
-            "temporal_pair_rank": 10,
-            "temporal_magnitude": 0.0725918607646391,
+            "temporal_pair_rank": 11,
+            "temporal_magnitude": 0.0662813711039224,
             "modal_lag_days": null,
-            "strongest_lag_days": 3.0,
+            "strongest_lag_days": 1.0,
+            "strongest_lag_rule": "LARGEST_MAGNITUDE_AMONG_SIGN_CONSISTENT_LAGS",
+            "strongest_dependency_sign": "POSITIVE_CONDITIONAL_DEPENDENCE",
+            "largest_magnitude_lag_days": 3.0,
             "temporal_direction": "MIXED_ACROSS_LAGS",
             "pair_detection_rate": null,
             "pair_sign_consistency": null,
@@ -642,7 +645,7 @@
             "stable_exact_lag_count": 3.0,
             "stable_lags_days": "1;3;4",
             "strongest_detection_rate": 1.0,
-            "strongest_sign_consistency": 0.8,
+            "strongest_sign_consistency": 1.0,
             "minimum_detection_rate_across_stable_lags": 1.0,
             "minimum_sign_consistency_across_stable_lags": 0.8,
             "interpretation": "Stable fleet-level temporal dependency. This relationship supports temporal ordering but does not independently prove a physical causal mechanism. Failure is not a variable in the PCMCI graph; the link to failure comes from the matched ATT analysis."
@@ -765,7 +768,7 @@
                         "failure_risk_ci_lower_pp": 9.523809523809524,
                         "failure_risk_ci_upper_pp": 19.047619047619047,
                         "degradation_temporal_pathway_available": true,
-                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s))",
+                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 1 day(s))",
                         "local_importance_share": 0.18378097002383822,
                         "local_importance_share_pct": 18.37809700238382,
                         "local_factor_rank": 1,
@@ -864,7 +867,7 @@
                         "failure_risk_ci_lower_pp": 0.3105590062111801,
                         "failure_risk_ci_upper_pp": 3.738317757009345,
                         "degradation_temporal_pathway_available": true,
-                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s))",
+                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 1 day(s))",
                         "local_importance_share": 0.08763875552131387,
                         "local_importance_share_pct": 8.763875552131386,
                         "local_factor_rank": 4,
@@ -1082,7 +1085,7 @@
                         "failure_risk_ci_lower_pp": 9.523809523809524,
                         "failure_risk_ci_upper_pp": 19.047619047619047,
                         "degradation_temporal_pathway_available": true,
-                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s))",
+                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 1 day(s))",
                         "local_importance_share": 0.20160680586790972,
                         "local_importance_share_pct": 20.16068058679097,
                         "local_factor_rank": 2,
@@ -1214,7 +1217,7 @@
                         "failure_risk_ci_lower_pp": 0.3105590062111801,
                         "failure_risk_ci_upper_pp": 3.738317757009345,
                         "degradation_temporal_pathway_available": true,
-                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s))",
+                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 1 day(s))",
                         "local_importance_share": 0.06711352557999362,
                         "local_importance_share_pct": 6.711352557999362,
                         "local_factor_rank": 6,
@@ -1399,7 +1402,7 @@
                         "failure_risk_ci_lower_pp": 0.3105590062111801,
                         "failure_risk_ci_upper_pp": 3.738317757009345,
                         "degradation_temporal_pathway_available": true,
-                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s))",
+                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 1 day(s))",
                         "local_importance_share": 0.1112738515063319,
                         "local_importance_share_pct": 11.12738515063319,
                         "local_factor_rank": 3,
@@ -1564,7 +1567,7 @@
                         "failure_risk_ci_lower_pp": 9.523809523809524,
                         "failure_risk_ci_upper_pp": 19.047619047619047,
                         "degradation_temporal_pathway_available": true,
-                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s))",
+                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 1 day(s))",
                         "local_importance_share": 0.0626098814702879,
                         "local_importance_share_pct": 6.26098814702879,
                         "local_factor_rank": 8,
@@ -1749,7 +1752,7 @@
                         "failure_risk_ci_lower_pp": 9.523809523809524,
                         "failure_risk_ci_upper_pp": 19.047619047619047,
                         "degradation_temporal_pathway_available": true,
-                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s))",
+                        "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 1 day(s))",
                         "local_importance_share": 0.08287618921733364,
                         "local_importance_share_pct": 8.287618921733364,
                         "local_factor_rank": 5,

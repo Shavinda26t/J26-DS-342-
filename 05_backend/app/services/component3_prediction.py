@@ -38,7 +38,9 @@ SMART_FEATURES = [
 
 WINDOWS = [7, 14, 30]
 
-HORIZONS = [7, 14, 30]
+# The thesis uses the 30-day model only. The 7d and 14d reference models
+# remain on disk but are not served.
+HORIZONS = [30]
 
 MAX_SERIALS = 25
 
@@ -1827,7 +1829,7 @@ def predict_from_csv_bytes(raw_bytes: bytes) -> Dict[str, Any]:
             "model": "XGBoost reference (09B), early-stopping ablation available separately",
             "features": len(features),
             "smart_columns_recognized": smart_present,
-            "thresholds_source": "validation best-F1 (per horizon)",
+            "thresholds_source": "validation best-F1 (30-day model)",
             "dynamic_scope": (
                 "Per-drive dynamic: risk scores, local SHAP, local "
                 "factor ranking, local risk-factor narrative."
