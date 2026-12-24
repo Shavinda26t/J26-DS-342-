@@ -28,6 +28,11 @@ SHAP_LOCAL_DIR = (
     / "local"
 )
 
+SELECTED_CASES_FILE = (
+    SHAP_LOCAL_DIR
+    / "selected_local_cases.csv"
+)
+
 INTEGRATED_INTERIM_DIR = (
     DATA_ROOT
     / "interim"
@@ -1408,6 +1413,40 @@ def process_local_case(
             ),
     }
 
+    # ------------------------------------------------------
+    # Fill missing case metadata from 10b's case selection
+    # ------------------------------------------------------
+    # The per-case local SHAP files hold feature rows only, so the
+    # serial number, date, probability, labels and threshold come
+    # from selected_local_cases.csv.
+
+    if SELECTED_CASES_FILE.exists():
+
+        selected = pd.read_csv(
+            SELECTED_CASES_FILE
+        )
+
+        selected_row = selected[
+            selected["case_type"] == case_type
+        ]
+
+        if len(selected_row) == 1:
+
+            selected_row = selected_row.iloc[0]
+
+            fallback = {
+                "serial_number": str(selected_row["serial_number"]),
+                "date": str(selected_row["date"]),
+                "predicted_probability": float(selected_row["predicted_probability"]),
+                "actual_label": int(selected_row["actual"]),
+                "predicted_label": int(selected_row["predicted_label"]),
+                "threshold": float(selected_row["threshold"]),
+            }
+
+            for key, value in fallback.items():
+                if metadata.get(key) is None:
+                    metadata[key] = value
+
 
     # ------------------------------------------------------
     # Build human-readable local explanation
@@ -1427,7 +1466,7 @@ def process_local_case(
 
         explanation_parts.append(
 
-            f"HDD "
+            f"{case_type} representative HDD "
             f"{metadata['serial_number']}"
         )
 
@@ -1448,6 +1487,11 @@ def process_local_case(
         ] += (
             f" on {metadata['date']}"
         )
+
+
+    explanation_parts[
+        0
+    ] += "."
 
 
     if metadata[

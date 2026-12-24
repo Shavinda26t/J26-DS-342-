@@ -1,18 +1,18 @@
 {
     "case_type": "TN",
     "hdd": {
-        "serial_number": null,
-        "observation_date": null
+        "serial_number": "ZHZ661PA",
+        "observation_date": "2025-11-24"
     },
     "prediction": {
         "horizon_days": 30,
-        "failure_probability": null,
-        "predicted_label": null,
-        "actual_label": null,
-        "threshold": null
+        "failure_probability": 8.605427865404636e-06,
+        "predicted_label": 0,
+        "actual_label": 0,
+        "threshold": 0.1357621550559997
     },
     "local_explanation": {
-        "text": "TN representative HDD Important local contributions pushing the model away from the failure output included Power Cycle Activity, Read Workload, Seek Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level leading indicators. Reported Uncorrectable Errors is the high-priority fleet-level leading indicator, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
+        "text": "TN representative HDD ZHZ661PA on 2025-11-24. The model's recorded failure-risk prediction was 0.0000. Important local contributions pushing the model away from the failure output included Power Cycle Activity, Read Workload, Seek Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level leading indicators. Reported Uncorrectable Errors is the high-priority fleet-level leading indicator, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
         "top_factors": [
             {
                 "case_type": "TN",

@@ -5,7 +5,7 @@
         "prediction_horizon_days": 30,
         "model_context": "XGBoost reference failure-risk model",
         "api_schema_version": "1.0",
-        "generated_at_utc": "2026-12-24T05:40:48.638126+00:00",
+        "generated_at_utc": "2026-12-24T05:44:32.241711+00:00",
         "evidence_framework": {
             "predictive": "Global and local SHAP",
             "temporal": "PCMCI repeated stability analysis",
@@ -725,18 +725,18 @@
         "TP": {
             "case_type": "TP",
             "hdd": {
-                "serial_number": null,
-                "observation_date": null
+                "serial_number": "ZHZ68X83",
+                "observation_date": "2025-11-13"
             },
             "prediction": {
                 "horizon_days": 30,
-                "failure_probability": null,
-                "predicted_label": null,
-                "actual_label": null,
-                "threshold": null
+                "failure_probability": 0.615536630153656,
+                "predicted_label": 1,
+                "actual_label": 1,
+                "threshold": 0.1357621550559997
             },
             "local_explanation": {
-                "text": "TP representative HDD The strongest factor-level local SHAP contributions pushing the model toward the failure output included Reported Uncorrectable Errors, Command Timeout / SMART 188, Reallocated Sectors. Important local contributions pushing the model away from the failure output included Seek Error Rate, Load Cycle Activity. The local prediction therefore aligns with fleet-level leading-indicator evidence for Reported Uncorrectable Errors, Reallocated Sectors. Reported Uncorrectable Errors contributed toward the model's failure output for this HDD and is also the high-priority fleet-level leading indicator. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
+                "text": "TP representative HDD ZHZ68X83 on 2025-11-13. The model's recorded failure-risk prediction was 0.6155. The strongest factor-level local SHAP contributions pushing the model toward the failure output included Reported Uncorrectable Errors, Command Timeout / SMART 188, Reallocated Sectors. Important local contributions pushing the model away from the failure output included Seek Error Rate, Load Cycle Activity. The local prediction therefore aligns with fleet-level leading-indicator evidence for Reported Uncorrectable Errors, Reallocated Sectors. Reported Uncorrectable Errors contributed toward the model's failure output for this HDD and is also the high-priority fleet-level leading indicator. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
                 "top_factors": [
                     {
                         "case_type": "TP",
@@ -1009,18 +1009,18 @@
         "FP": {
             "case_type": "FP",
             "hdd": {
-                "serial_number": null,
-                "observation_date": null
+                "serial_number": "ZL005CV0",
+                "observation_date": "2025-11-30"
             },
             "prediction": {
                 "horizon_days": 30,
-                "failure_probability": null,
-                "predicted_label": null,
-                "actual_label": null,
-                "threshold": null
+                "failure_probability": 0.4361816942691803,
+                "predicted_label": 1,
+                "actual_label": 0,
+                "threshold": 0.1357621550559997
             },
             "local_explanation": {
-                "text": "FP representative HDD The strongest factor-level local SHAP contributions pushing the model toward the failure output included Command Timeout / SMART 188, Reported Uncorrectable Errors. Important local contributions pushing the model away from the failure output included Read Workload, Seek Error Rate, Drive Temperature. The local prediction therefore aligns with fleet-level leading-indicator evidence for Reported Uncorrectable Errors, Reallocated Sectors. Reported Uncorrectable Errors contributed toward the model's failure output for this HDD and is also the high-priority fleet-level leading indicator. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
+                "text": "FP representative HDD ZL005CV0 on 2025-11-30. The model's recorded failure-risk prediction was 0.4362. The strongest factor-level local SHAP contributions pushing the model toward the failure output included Command Timeout / SMART 188, Reported Uncorrectable Errors. Important local contributions pushing the model away from the failure output included Read Workload, Seek Error Rate, Drive Temperature. The local prediction therefore aligns with fleet-level leading-indicator evidence for Reported Uncorrectable Errors, Reallocated Sectors. Reported Uncorrectable Errors contributed toward the model's failure output for this HDD and is also the high-priority fleet-level leading indicator. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
                 "top_factors": [
                     {
                         "case_type": "FP",
@@ -1293,18 +1293,18 @@
         "FN": {
             "case_type": "FN",
             "hdd": {
-                "serial_number": null,
-                "observation_date": null
+                "serial_number": "ZHZ5X875",
+                "observation_date": "2025-11-12"
             },
             "prediction": {
                 "horizon_days": 30,
-                "failure_probability": null,
-                "predicted_label": null,
-                "actual_label": null,
-                "threshold": null
+                "failure_probability": 5.640496601699852e-05,
+                "predicted_label": 0,
+                "actual_label": 1,
+                "threshold": 0.1357621550559997
             },
             "local_explanation": {
-                "text": "FN representative HDD Important local contributions pushing the model away from the failure output included Write Workload, Drive Temperature, Read Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level leading indicators. Reported Uncorrectable Errors is the high-priority fleet-level leading indicator, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
+                "text": "FN representative HDD ZHZ5X875 on 2025-11-12. The model's recorded failure-risk prediction was 0.0001. Important local contributions pushing the model away from the failure output included Write Workload, Drive Temperature, Read Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level leading indicators. Reported Uncorrectable Errors is the high-priority fleet-level leading indicator, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
                 "top_factors": [
                     {
                         "case_type": "FN",
@@ -1577,18 +1577,18 @@
         "TN": {
             "case_type": "TN",
             "hdd": {
-                "serial_number": null,
-                "observation_date": null
+                "serial_number": "ZHZ661PA",
+                "observation_date": "2025-11-24"
             },
             "prediction": {
                 "horizon_days": 30,
-                "failure_probability": null,
-                "predicted_label": null,
-                "actual_label": null,
-                "threshold": null
+                "failure_probability": 8.605427865404636e-06,
+                "predicted_label": 0,
+                "actual_label": 0,
+                "threshold": 0.1357621550559997
             },
             "local_explanation": {
-                "text": "TN representative HDD Important local contributions pushing the model away from the failure output included Power Cycle Activity, Read Workload, Seek Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level leading indicators. Reported Uncorrectable Errors is the high-priority fleet-level leading indicator, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
+                "text": "TN representative HDD ZHZ661PA on 2025-11-24. The model's recorded failure-risk prediction was 0.0000. Important local contributions pushing the model away from the failure output included Power Cycle Activity, Read Workload, Seek Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level leading indicators. Reported Uncorrectable Errors is the high-priority fleet-level leading indicator, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
                 "top_factors": [
                     {
                         "case_type": "TN",

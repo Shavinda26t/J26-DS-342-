@@ -2,16 +2,16 @@
     "case_metadata": {
         "case_type": "TN",
         "case_description": "True Negative: the HDD was classified as lower-risk and the evaluation label was negative.",
-        "serial_number": null,
-        "date": null,
-        "predicted_probability": null,
-        "actual_label": null,
-        "predicted_label": null,
-        "threshold": null,
+        "serial_number": "ZHZ661PA",
+        "date": "2025-11-24",
+        "predicted_probability": 8.605427865404636e-06,
+        "actual_label": 0,
+        "predicted_label": 0,
+        "threshold": 0.1357621550559997,
         "feature_count": 176,
         "factor_count": 16
     },
-    "local_explanation": "TN representative HDD Important local contributions pushing the model away from the failure output included Power Cycle Activity, Read Workload, Seek Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level leading indicators. Reported Uncorrectable Errors is the high-priority fleet-level leading indicator, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
+    "local_explanation": "TN representative HDD ZHZ661PA on 2025-11-24. The model's recorded failure-risk prediction was 0.0000. Important local contributions pushing the model away from the failure output included Power Cycle Activity, Read Workload, Seek Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level leading indicators. Reported Uncorrectable Errors is the high-priority fleet-level leading indicator, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
     "top_local_factors": [
         {
             "case_type": "TN",
