@@ -88,6 +88,8 @@ is a gate: look at its report before going on.
 | `09c_tune_xgboost_30d.py` | Optuna tuning for 30 days (comparison only; SHAP uses the 09b model) | `models/tuned_reference_model/30d/`, `results/tuned_reference_model/30d/` |
 | `14_reference_model_metrics_by_month.py` | Validation and test metrics by month for each trained horizon | `results/reference_model/metrics_by_month_summary.csv` |
 | `14b_reference_model_operational_report.py` | 30-day model: lift over base rate, drive-cluster bootstrap CIs, daily top-K alert metrics, and a rolling-origin backtest (evaluation only) | `results/reference_model/operational_report/` |
+| `16c_recall_tradeoff_30d.py` | 30-day model: drive-level recall versus false alarms across thresholds, compared with a counter-change rule; silent-failure count (evaluation only) | `results/reference_model/recall_tradeoff/` |
+| `16d_recall_tradeoff_figure.py` | Figure for the 16c trade-off | `figures/reference_model/recall_tradeoff_30d.png` |
 | `15_retrain_reference_early_stopping.py` | Early-stopping retrain experiment (comparison only) | `results/reference_model_retrain/` |
 
 ### Stage 5: SHAP explanations (30-day horizon)
@@ -164,6 +166,8 @@ python scripts/09b_train_xgboost_reference.py   # HORIZON = 30
 python scripts/09c_tune_xgboost_30d.py           # optional comparison
 python scripts/14_reference_model_metrics_by_month.py
 python scripts/14b_reference_model_operational_report.py
+python scripts/16c_recall_tradeoff_30d.py     # retrains the 14b folds itself
+python scripts/16d_recall_tradeoff_figure.py
 python scripts/15_retrain_reference_early_stopping.py  # optional comparison
 python scripts/10a_global_shap_30d.py
 python scripts/10b_local_shap_30d.py
@@ -247,12 +251,42 @@ How to read these results:
   property of the model.
 - **Strong ranking, modest recall.** With a budget of 25 drives a day, about 1
   in 4 flags is a drive that fails within 30 days, roughly 170× the base rate.
-  Recall is the limit: about half of failing drives are never ranked highly,
-  which fits drives that fail without warning in their SMART data.
+  Recall is the limit: about half of failing drives are never ranked highly.
+  The recall trade-off below shows that this comes mostly from the chosen
+  operating point, not from missing signals: only about a quarter of failing
+  drives show no change in the core error counters.
 - **Recent data helps.** Retrained with October included, the model scores
   0.133 on November, against 0.096 for the deployed model, which was trained
   on Aug–Sep. The intervals overlap, so this suggests rather than proves that
   periodic retraining would help.
+
+**Recall versus false alarms, 30 days
+(`results/reference_model/recall_tradeoff/`, figure
+`figures/reference_model/recall_tradeoff_30d.png`).** Evaluated per
+drive-month: a drive counts as caught if it is flagged on any day in the 30
+days before it fails. Results are pooled over Sep–Nov, scoring each month with
+a model that never saw it (146 failing drive-months). The rule flags a drive
+when reallocated sectors, uncorrectable errors or pending sectors
+(`smart_5`, `smart_187`, `smart_197`) changed within the window.
+
+| Approach | Failing drives caught [95% CI] | False-alarm rate (healthy drives) | Precision [95% CI] |
+|---|---|---|---|
+| Model, deployed threshold (0.136) | 50% [42–58] | 0.26% | 33% [27–41] |
+| Model, threshold 0.01 | 64% | 1.7% | 9% |
+| Rule, change in last 30 days | 77% [71–84] | 2.1% | 9% [7–10] |
+| Rule, change in last 7 days | 76% | 1.7% | 11% |
+
+- **Silent failures put a ceiling on recall.** 33 of 146 failing drives (23%;
+  17 of 57 in November) show no change in any core error counter before they
+  fail. Neither the model nor the rule can catch these.
+- **The operating point sets recall.** The rule catches about three in four
+  failing drives but raises about eight times as many false alarms as the
+  deployed model. Lowering the model's threshold moves it along the same
+  trade-off.
+- **What the model adds.** Every drive the model catches is also caught by the
+  rule, so a hybrid behaves like the rule. The model's value is precise
+  ranking: a short, high-precision list for urgent action, with the rule as a
+  broader watch list.
 
 **Matched ATT, failure within 30 days (`results/causal_effect/matched_att/`)**
 
@@ -295,8 +329,10 @@ followed by an increase in reported uncorrectable errors the next day
 (positive in all 5 seeds, median partial correlation 0.07). The pair is also
 linked at lags of 3 and 4 days in every seed, but with a negative sign in 4 of
 5 seeds, which fits errors arriving in bursts. The exports label this pair
-`MIXED_ACROSS_LAGS`, and their `strongest_lag_days` (3) picks the lag with
-the largest absolute value, regardless of sign. Most other stable links
+`MIXED_ACROSS_LAGS`. Their `strongest_lag_days` (1) is the largest-magnitude
+lag among lags whose sign agrees in every seed
+(`LARGEST_MAGNITUDE_AMONG_SIGN_CONSISTENT_LAGS`); the largest-magnitude lag
+of either sign (3) is kept in `largest_magnitude_lag_days`. Most other stable links
 connect workload, load-cycle and temperature variables.
 
 ## Interpreting the results

@@ -90,3 +90,51 @@ def test_stability_summary_is_well_formed():
     for row in data["day_to_day"]["summary"]:
         assert 0 <= row["top1_same_median_over_drives"] <= 1
         assert 0 <= row["top5_jaccard_median_over_drives"] <= 1
+
+
+TRADEOFF_DIR = COMPONENT_ROOT / "results" / "reference_model" / "recall_tradeoff"
+DEPLOYED_METADATA = (
+    COMPONENT_ROOT / "models" / "reference_model" / "30d" / "metadata.json"
+)
+
+
+@pytest.fixture(scope="module")
+def tradeoff():
+    with open(require(TRADEOFF_DIR / "recall_tradeoff_summary.json")) as f:
+        return json.load(f)
+
+
+def test_tradeoff_uses_deployed_threshold(tradeoff):
+    with open(require(DEPLOYED_METADATA)) as f:
+        deployed = json.load(f)["selected_threshold"]
+    assert tradeoff["deployed_threshold"] == pytest.approx(deployed, abs=1e-4)
+
+
+def test_no_approach_beats_the_silent_failure_ceiling(tradeoff):
+    """Every approach in 16c flags drives from SMART counters or a model of
+    them; the rule-based ceiling must bound the rule and hybrid recall, and
+    the silent-failure counts must add up."""
+    for silent in tradeoff["silent_failures"]:
+        n = silent["failing_drive_months"]
+        assert silent["model_missed"] == (
+            silent["model_missed_with_counter_change"]
+            + silent["model_missed_silent"]
+        )
+        assert silent["max_recall_from_core_counters"] == pytest.approx(
+            1 - silent["silent_no_core_counter_change"] / n, abs=1e-3
+        )
+        approaches = tradeoff["settings"][silent["setting"]]
+        for name, row in approaches.items():
+            assert row["failing_drive_months"] == n
+            assert row["recall"] == pytest.approx(row["caught"] / n, abs=1e-3)
+            assert row["recall_ci95_low"] <= row["recall"] <= row["recall_ci95_high"]
+            if not name.startswith("model"):
+                assert row["recall"] <= silent["max_recall_from_core_counters"] + 1e-9
+
+
+def test_model_recall_rises_as_threshold_falls():
+    table = pd.read_csv(require(TRADEOFF_DIR / "recall_tradeoff.csv"))
+    for _, group in table[table["kind"] == "model"].groupby("setting"):
+        ordered = group.sort_values("threshold", ascending=False)
+        assert ordered["recall"].is_monotonic_increasing
+        assert ordered["false_alarm_rate"].is_monotonic_increasing
