@@ -288,6 +288,22 @@ when reallocated sectors, uncorrectable errors or pending sectors
   ranking: a short, high-precision list for urgent action, with the rule as a
   broader watch list.
 
+**Two-tier alerting (served by the dashboard).** Each drive gets the highest
+level that applies: **Urgent** if the model is at or above its deployed
+threshold, **Watch** if not but a core error counter changed in the last 30
+days, otherwise **No alert**. Pooled Sep–Nov, per drive-month
+(`two_tier_alerting.csv`):
+
+| Level | Share of failing drives | Share of healthy drives | Precision |
+|---|---|---|---|
+| Urgent | 50% (73 / 146) | 0.26% | 33% |
+| Watch | 27% (40 / 146) | 1.9% | 3.7% |
+| No alert | 23% (33 / 146) | 97.9% | 0.06% |
+
+Urgent drives fail within 30 days at about 130 times the fleet rate, Watch
+drives at about 14 times. Together the two levels catch 77% of failing drives,
+the ceiling set by silent failures.
+
 **Matched ATT, failure within 30 days (`results/causal_effect/matched_att/`)**
 
 | Treatment (new event) | Matched pairs | Treated / control failures | ATT (pp) | 95% cluster-bootstrap CI (pp) | McNemar exact p | E-value, lower CI limit |
@@ -361,6 +377,15 @@ The backend (`05_backend`) serves this component from
 `results/api_exports/` and `figures/integrated_evidence/final/`. It also reads
 the approved feature manifest and `models/reference_model/` for live
 prediction. Rerun `13i` after changing any upstream result.
+
+`POST /api/component3/predict` returns an `alert` for each uploaded drive
+(`tier`, `reason`, the core counters that changed and their values), an
+`alert_summary` with the count per level, and `alert_tiers` with the measured
+per-level results, read from
+`results/reference_model/recall_tradeoff/recall_tradeoff_summary.json`.
+Drives are listed most urgent first. The Watch rule needs at least two
+readings of `smart_5_raw`, `smart_187_raw` or `smart_197_raw` in the last 30
+days; otherwise the response carries a warning.
 
 ## Tests
 

@@ -103,3 +103,91 @@ def test_component3_figure_delivery():
     # Test invalid figure key
     invalid_response = client.get("/api/component3/figures/invalid-figure-key")
     assert invalid_response.status_code == 400
+
+
+# ----------------------------------------------------------
+# Two-tier alerting on CSV upload
+# ----------------------------------------------------------
+
+import io
+
+import pandas as pd
+
+from app.services import component3_prediction as c3p
+
+
+def _history(serial, days=35, reallocated=None):
+    dates = pd.date_range("2025-10-01", periods=days, freq="D")
+    frame = pd.DataFrame({
+        "serial_number": serial,
+        "date": dates.strftime("%Y-%m-%d"),
+        "smart_5_raw": reallocated if reallocated is not None else [0] * days,
+        "smart_187_raw": 0,
+        "smart_197_raw": 0,
+        "smart_9_raw": range(20000, 20000 + 24 * days, 24),
+        "smart_194_raw": 30,
+    })
+    return frame
+
+
+def _latest(frame):
+    engineered = c3p.engineer_latest_rows(frame)
+    history = frame.copy()
+    history["date"] = pd.to_datetime(history["date"])
+    return engineered.iloc[0], history
+
+
+def _risk(flagged):
+    return {"risk_probability": 0.5 if flagged else 0.001,
+            "risk_percent": 50.0 if flagged else 0.1,
+            "decision_threshold": 0.1358, "flagged": flagged}
+
+
+def test_alert_tier_none_when_counters_flat():
+    row, history = _latest(_history("FLAT"))
+    alert = c3p._alert_tier(row, history, _risk(False))
+    assert alert["tier"] == "NONE"
+    assert alert["changed_counters"] == []
+
+
+def test_alert_tier_watch_when_counter_changes_below_threshold():
+    reallocated = [0] * 30 + [8, 8, 16, 16, 24]
+    row, history = _latest(_history("RISING", reallocated=reallocated))
+    alert = c3p._alert_tier(row, history, _risk(False))
+    assert alert["tier"] == "WATCH"
+    change = alert["changed_counters"][0]
+    assert change["feature"] == "smart_5_raw"
+    assert change["latest_value"] == 24
+    assert change["last_change_date"] == "2025-11-04"
+
+
+def test_alert_tier_ignores_changes_older_than_30_days():
+    reallocated = [0, 0, 8] + [8] * 32  # changed on day 3, flat for 32 days
+    row, history = _latest(_history("OLD", reallocated=reallocated))
+    assert c3p._alert_tier(row, history, _risk(False))["tier"] == "NONE"
+
+
+def test_alert_tier_urgent_when_model_flags():
+    row, history = _latest(_history("FLAT"))
+    assert c3p._alert_tier(row, history, _risk(True))["tier"] == "URGENT"
+
+
+def test_predict_returns_alert_tiers_sorted_by_urgency():
+    frame = pd.concat([
+        _history("FLAT"),
+        _history("RISING", reallocated=[0] * 30 + [8, 8, 16, 16, 24]),
+    ])
+    response = client.post(
+        "/api/component3/predict",
+        files={"file": ("drives.csv", frame.to_csv(index=False), "text/csv")},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    tiers = {p["serial_number"]: p["alert"]["tier"] for p in data["predictions"]}
+    assert tiers["FLAT"] in {"NONE", "URGENT"}
+    assert tiers["RISING"] in {"WATCH", "URGENT"}
+    order = {"URGENT": 0, "WATCH": 1, "NONE": 2}
+    ranks = [order[p["alert"]["tier"]] for p in data["predictions"]]
+    assert ranks == sorted(ranks)
+    assert sum(data["alert_summary"].values()) == 2
+    assert set(data["alert_tiers"]["definition"]) == {"URGENT", "WATCH", "NONE"}

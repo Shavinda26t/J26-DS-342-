@@ -283,6 +283,134 @@ def engineer_latest_rows(df: pd.DataFrame) -> pd.DataFrame:
 
 
 # ==========================================================
+# TWO-TIER ALERTING (mirrors 16c_recall_tradeoff_30d)
+# ==========================================================
+# URGENT: the 30-day model is at or above its deployed threshold.
+# WATCH : the model is below threshold, but a core error counter changed
+#         in the last 30 days (its 30-day rolling std is above zero, the
+#         rule evaluated in 16c).
+# NONE  : neither.
+
+CORE_COUNTERS = ["smart_5_raw", "smart_187_raw", "smart_197_raw"]
+
+WATCH_WINDOW_DAYS = 30
+
+TIER_LABELS = {"URGENT": "Urgent", "WATCH": "Watch", "NONE": "No alert"}
+
+_tier_performance_cache: Dict[str, Any] = {}
+
+
+def _tier_performance() -> Dict[str, Any]:
+    """Measured per-tier results from 16c (pooled out-of-time Sep-Nov).
+    Empty if 16c has not been run."""
+    if "value" not in _tier_performance_cache:
+        path = (
+            _c3_root() / "results" / "reference_model" / "recall_tradeoff"
+            / "recall_tradeoff_summary.json"
+        )
+        value: Dict[str, Any] = {}
+        try:
+            with open(path) as f:
+                summary = json.load(f)
+            rows = summary.get("two_tier", {}).get("tiers", [])
+            for row in rows:
+                if row.get("setting") != "B_pooled_out_of_time":
+                    continue
+                value[row["tier"]] = {
+                    "share_of_failing_drives": row["share_of_failing_drives"],
+                    "share_of_healthy_drives": row["share_of_healthy_drives"],
+                    "precision": row["precision"],
+                    "failing_drive_months": row["failing_drive_months"],
+                    "drive_months": row["drive_months"],
+                }
+        except (OSError, ValueError, KeyError):
+            value = {}
+        _tier_performance_cache["value"] = value
+    return _tier_performance_cache["value"]
+
+
+def _counter_changes(
+    record: pd.Series, history: pd.DataFrame
+) -> List[Dict[str, Any]]:
+    """Core counters whose 30-day rolling std is above zero, with the
+    values seen in that window."""
+    as_of = pd.Timestamp(record["date"])
+    window = history[
+        (history["date"] > as_of - pd.Timedelta(days=WATCH_WINDOW_DAYS))
+        & (history["date"] <= as_of)
+    ]
+    changes = []
+    for counter in CORE_COUNTERS:
+        std = record.get(f"{counter}_std_{WATCH_WINDOW_DAYS}d")
+        if std is None or pd.isna(std) or not std > 0:
+            continue
+        values = window[["date", counter]].dropna()
+        first = float(values[counter].iloc[0])
+        last = float(values[counter].iloc[-1])
+        moved = values[values[counter].diff().fillna(0) != 0]
+        changes.append(
+            {
+                "feature": counter,
+                "label": SMART_LABELS[counter],
+                "first_value": first,
+                "latest_value": last,
+                "change": last - first,
+                "last_change_date": (
+                    moved["date"].iloc[-1].strftime("%Y-%m-%d")
+                    if not moved.empty else None
+                ),
+            }
+        )
+    return changes
+
+
+def _alert_tier(
+    record: pd.Series, history: pd.DataFrame, risk: Dict[str, Any]
+) -> Dict[str, Any]:
+    changes = _counter_changes(record, history)
+    observations = int(record.get(f"observations_{WATCH_WINDOW_DAYS}d", 0))
+
+    if risk["flagged"]:
+        tier = "URGENT"
+        reason = (
+            f"The model's 30-day risk ({risk['risk_percent']:.2f}%) is at or "
+            f"above the deployed threshold "
+            f"({risk['decision_threshold'] * 100:.2f}%)."
+        )
+    elif changes:
+        tier = "WATCH"
+        reason = (
+            "The model's risk is below the threshold, but "
+            + ", ".join(c["label"].lower() for c in changes)
+            + f" changed in the last {WATCH_WINDOW_DAYS} days."
+        )
+    else:
+        tier = "NONE"
+        reason = (
+            "The model's risk is below the threshold and reallocated, "
+            "uncorrectable and pending sectors did not change in the last "
+            f"{WATCH_WINDOW_DAYS} days."
+        )
+
+    if tier == "URGENT" and changes:
+        reason += (
+            " Core error counters also changed: "
+            + ", ".join(c["label"].lower() for c in changes) + "."
+        )
+
+    return {
+        "tier": tier,
+        "label": TIER_LABELS[tier],
+        "reason": reason,
+        "changed_counters": changes,
+        "rule_window_days": WATCH_WINDOW_DAYS,
+        # The rule needs two readings in the window to see a change.
+        "rule_evaluable": observations >= 2,
+        "expected_performance": _tier_performance().get(tier),
+    }
+
+
+# ==========================================================
 # SHAP + CAUSAL CONTEXT
 # ==========================================================
 
@@ -1715,6 +1843,8 @@ def predict_from_csv_bytes(raw_bytes: bytes) -> Dict[str, Any]:
 
     evidence_index = _fleet_evidence_index()
 
+    core_present = [c for c in CORE_COUNTERS if c in df.columns]
+
     try:
         fleet_pathways = component3_service.get_temporal_pathways()
     except HTTPException:
@@ -1784,6 +1914,30 @@ def predict_from_csv_bytes(raw_bytes: bytes) -> Dict[str, Any]:
             top_factors_all[0]["top_factors"] if top_factors_all else [],
         )
 
+        history = df.loc[
+            df["serial_number"] == serial, ["date"] + core_present
+        ].copy()
+        history["date"] = pd.to_datetime(history["date"], errors="coerce")
+        for counter in core_present:
+            history[counter] = pd.to_numeric(history[counter], errors="coerce")
+        for counter in set(CORE_COUNTERS) - set(core_present):
+            history[counter] = np.nan
+        history = history.dropna(subset=["date"]).sort_values("date")
+
+        alert = _alert_tier(row, history, risks["30d"])
+
+        if not alert["rule_evaluable"]:
+            warnings.append(
+                "Fewer than 2 readings in the last 30 days; the Watch "
+                "rule cannot detect a counter change."
+            )
+        if not core_present:
+            warnings.append(
+                "No reallocated, uncorrectable or pending sector columns "
+                "(smart_5_raw, smart_187_raw, smart_197_raw); the Watch "
+                "rule cannot be applied."
+            )
+
         local_ranking = _local_factor_ranking(
             30, row_df, evidence_index
         )
@@ -1814,6 +1968,7 @@ def predict_from_csv_bytes(raw_bytes: bytes) -> Dict[str, Any]:
                     "30d": bool(row["has_sufficient_30d_history"]),
                 },
                 "risks": risks,
+                "alert": alert,
                 "top_factors_by_horizon": top_factors_all,
                 "local_factor_ranking": local_ranking,
                 "local_root_cause_explanation": local_explanation,
@@ -1823,8 +1978,35 @@ def predict_from_csv_bytes(raw_bytes: bytes) -> Dict[str, Any]:
             }
         )
 
+    tier_order = {"URGENT": 0, "WATCH": 1, "NONE": 2}
+    predictions.sort(
+        key=lambda p: (
+            tier_order[p["alert"]["tier"]],
+            -p["risks"]["30d"]["risk_probability"],
+        )
+    )
+
     return {
         "predictions": predictions,
+        "alert_summary": {
+            tier: sum(p["alert"]["tier"] == tier for p in predictions)
+            for tier in tier_order
+        },
+        "alert_tiers": {
+            "definition": {
+                "URGENT": "30-day model risk at or above the deployed threshold.",
+                "WATCH": (
+                    "Model below threshold, but reallocated, uncorrectable "
+                    "or pending sectors changed in the last 30 days."
+                ),
+                "NONE": "Neither.",
+            },
+            "expected_performance": _tier_performance(),
+            "evaluation": (
+                "Measured per drive-month, Sep-Nov 2025, each month scored "
+                "by a model not trained on it (16c_recall_tradeoff_30d)."
+            ),
+        },
         "model_info": {
             "model": "XGBoost reference (09B), early-stopping ablation available separately",
             "features": len(features),

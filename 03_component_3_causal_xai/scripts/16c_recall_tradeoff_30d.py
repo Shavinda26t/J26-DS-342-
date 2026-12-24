@@ -330,6 +330,57 @@ silent_df.to_csv(OUTPUT_DIR / "silent_failures.csv", index=False)
 
 
 # ==========================================================
+# TWO-TIER ALERTING (what the dashboard serves)
+# ==========================================================
+# Tier 1 URGENT: model >= deployed threshold.
+# Tier 2 WATCH : rule (core counter changed, 30d) but not URGENT.
+# Each drive-month gets its highest tier. A failing drive's tier comes
+# from its positive rows (as for "caught" above); a healthy drive's tier
+# comes from every row of the month (as for "false alarm").
+
+TIER_ORDER = ["URGENT", "WATCH", "NONE"]
+
+
+def drive_tiers(frame):
+    f = frame[["setting", "month", "serial_number", TARGET]].copy()
+    f["urgent"] = frame["risk"].to_numpy() >= DEPLOYED_THRESHOLD
+    f["rule"] = frame["rule_30d"].to_numpy()
+    failing = f.groupby(["setting", "month", "serial_number"])[TARGET].transform("max") == 1
+    # failing drives: only their positive rows count
+    f = f[~failing | (f[TARGET] == 1)]
+    d = f.groupby(["setting", "month", "serial_number"]).agg(
+        failing=(TARGET, "max"), urgent=("urgent", "max"), rule=("rule", "max"),
+    ).reset_index()
+    d["tier"] = np.where(d["urgent"], "URGENT",
+                         np.where(d["rule"], "WATCH", "NONE"))
+    return d
+
+
+tier_rows = []
+for setting, frame in scored.groupby("setting"):
+    d = drive_tiers(frame)
+    n_fail = int((d["failing"] == 1).sum())
+    n_healthy = int((d["failing"] == 0).sum())
+    for tier in TIER_ORDER:
+        t = d[d["tier"] == tier]
+        failing = int((t["failing"] == 1).sum())
+        healthy = int((t["failing"] == 0).sum())
+        tier_rows.append({
+            "setting": setting,
+            "tier": tier,
+            "drive_months": failing + healthy,
+            "failing_drive_months": failing,
+            "share_of_failing_drives": failing / n_fail,
+            "healthy_drive_months": healthy,
+            "share_of_healthy_drives": healthy / n_healthy,
+            "precision": failing / (failing + healthy) if failing + healthy else np.nan,
+        })
+
+tier_df = pd.DataFrame(tier_rows)
+tier_df.to_csv(OUTPUT_DIR / "two_tier_alerting.csv", index=False)
+
+
+# ==========================================================
 # SUMMARY
 # ==========================================================
 
@@ -358,6 +409,14 @@ summary = {
         for s in result["setting"].unique()
     },
     "silent_failures": silent_df.round(4).to_dict(orient="records"),
+    "two_tier": {
+        "definition": {
+            "URGENT": "model risk >= deployed threshold",
+            "WATCH": "a core error counter changed in the last 30 days, model below threshold",
+            "NONE": "neither",
+        },
+        "tiers": tier_df.round(4).to_dict(orient="records"),
+    },
     "note": "Evaluation only; the deployed model and threshold are unchanged.",
     "runtime_seconds": round(time.time() - start, 1),
 }
@@ -373,4 +432,6 @@ cols = ["setting", "approach", "failing_drive_months", "caught", "recall",
 print(result[cols].round(4).to_string(index=False))
 print()
 print(silent_df.round(3).to_string(index=False))
+print()
+print(tier_df.round(4).to_string(index=False))
 print("\nSaved to", OUTPUT_DIR)

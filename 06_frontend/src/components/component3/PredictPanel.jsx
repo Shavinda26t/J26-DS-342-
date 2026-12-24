@@ -73,6 +73,114 @@ const RiskCard = ({ horizon, risk }) => {
   );
 };
 
+// Two-tier alerting: URGENT (model above threshold), WATCH (core error
+// counter changed in the last 30 days), NONE. Mirrors 16c_recall_tradeoff_30d.
+const TIER_STYLE = {
+  URGENT: { icon: '\u26D4', color: '#f87171', border: '#b91c1c', bg: 'rgba(127, 29, 29, 0.35)' },
+  WATCH: { icon: '\u26A0', color: '#fbbf24', border: '#b45309', bg: 'rgba(120, 53, 15, 0.30)' },
+  NONE: { icon: '\u2713', color: '#4ade80', border: '#334155', bg: 'rgba(15, 23, 42, 0.5)' },
+};
+
+const TIER_ACTION = {
+  URGENT: 'Back up the data and plan a replacement now.',
+  WATCH: 'Keep on the watch list: check it daily and make sure backups are current.',
+  NONE: 'No action needed.',
+};
+
+const pct = (v) => (v == null ? null : `${Math.round(v * 100)}%`);
+
+const tierEvidence = (tier, perf) => {
+  if (!perf) return null;
+  if (tier === 'URGENT') {
+    return `In evaluation, ${pct(perf.precision)} of Urgent drives failed within 30 days; this level caught ${pct(perf.share_of_failing_drives)} of failing drives.`;
+  }
+  if (tier === 'WATCH') {
+    return `In evaluation, ${pct(perf.precision)} of Watch drives failed within 30 days; this level caught a further ${pct(perf.share_of_failing_drives)} of failing drives.`;
+  }
+  return `${pct(perf.share_of_failing_drives)} of failing drives gave no warning at either level, so a clean result is not a guarantee.`;
+};
+
+const formatCount = (v) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1));
+
+export const AlertTierBanner = ({ alert }) => {
+  if (!alert) return null;
+  const style = TIER_STYLE[alert.tier] || TIER_STYLE.NONE;
+  const evidence = tierEvidence(alert.tier, alert.expected_performance);
+  return (
+    <div
+      role="status"
+      style={{
+        border: `1px solid ${style.border}`,
+        backgroundColor: style.bg,
+        borderRadius: '8px',
+        padding: '12px 14px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '6px',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <span aria-hidden="true" style={{ fontSize: '1.1rem', color: style.color }}>{style.icon}</span>
+        <span style={{ fontSize: '1rem', fontWeight: 700, color: style.color }}>
+          Alert level: {alert.label}
+        </span>
+        <span style={{ fontSize: '0.8rem', color: '#e2e8f0' }}>{TIER_ACTION[alert.tier]}</span>
+      </div>
+      <p style={{ margin: 0, fontSize: '0.8rem', color: '#cbd5e1' }}>{alert.reason}</p>
+      {alert.changed_counters?.length > 0 && (
+        <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.76rem', color: '#cbd5e1' }}>
+          {alert.changed_counters.map((c) => (
+            <li key={c.feature}>
+              {c.label}: {formatCount(c.first_value)} {'\u2192'} {formatCount(c.latest_value)}{' '}
+              ({c.change >= 0 ? '+' : ''}{formatCount(c.change)})
+              {c.last_change_date ? `, last change ${c.last_change_date}` : ''}
+            </li>
+          ))}
+        </ul>
+      )}
+      {evidence && <p style={{ margin: 0, fontSize: '0.72rem', color: '#94a3b8' }}>{evidence}</p>}
+    </div>
+  );
+};
+
+const AlertSummary = ({ summary, tiers }) => {
+  if (!summary) return null;
+  const perf = tiers?.expected_performance || {};
+  return (
+    <div style={{ border: '1px solid #334155', borderRadius: '8px', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#e2e8f0' }}>Upload result</span>
+        {['URGENT', 'WATCH', 'NONE'].map((tier) => (
+          <span
+            key={tier}
+            style={{ border: `1px solid ${TIER_STYLE[tier].border}`, borderRadius: '999px', padding: '2px 10px', fontSize: '0.75rem', color: '#e2e8f0' }}
+          >
+            <span aria-hidden="true" style={{ color: TIER_STYLE[tier].color, marginRight: '5px' }}>{TIER_STYLE[tier].icon}</span>
+            {tier === 'NONE' ? 'No alert' : tier.charAt(0) + tier.slice(1).toLowerCase()}: {summary[tier] ?? 0}
+          </span>
+        ))}
+        <span style={{ fontSize: '0.72rem', color: '#64748b' }}>Drives are listed most urgent first.</span>
+      </div>
+      {tiers?.definition && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px', fontSize: '0.74rem', color: '#94a3b8' }}>
+          {['URGENT', 'WATCH'].map((tier) => (
+            <div key={tier}>
+              <span style={{ color: TIER_STYLE[tier].color, fontWeight: 600 }}>
+                {tier === 'URGENT' ? 'Urgent' : 'Watch'}
+              </span>
+              {': '}{tiers.definition[tier]}
+              {perf[tier] && (
+                <> Precision {pct(perf[tier].precision)}, catches {pct(perf[tier].share_of_failing_drives)} of failing drives.</>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {tiers?.evaluation && <span style={{ fontSize: '0.68rem', color: '#64748b' }}>{tiers.evaluation}</span>}
+    </div>
+  );
+};
+
 const EvidenceAlignment = ({ entry }) => {
   const fleet = entry.fleet_evidence || {};
   const facts = [];
@@ -404,6 +512,10 @@ const PredictPanel = ({ onPredictionChange }) => {
           </div>
         )}
 
+        {result?.predictions?.length > 0 && (
+          <AlertSummary summary={result.alert_summary} tiers={result.alert_tiers} />
+        )}
+
         {result?.predictions?.map((pred) => (
           <div
             key={pred.serial_number}
@@ -416,6 +528,8 @@ const PredictPanel = ({ onPredictionChange }) => {
                 <span className="badge badge-blue" style={{ fontSize: '0.7rem' }}>{pred.history_rows} days history</span>
               </div>
             </div>
+
+            <AlertTierBanner alert={pred.alert} />
 
             <div className="evidence-metrics" style={{ gridTemplateColumns: '1fr' }}>
               {HORIZONS.map((h) => (

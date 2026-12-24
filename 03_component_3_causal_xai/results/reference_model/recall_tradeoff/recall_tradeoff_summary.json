@@ -125,6 +125,75 @@
             "model_missed_silent": 33
         }
     ],
+    "two_tier": {
+        "definition": {
+            "URGENT": "model risk >= deployed threshold",
+            "WATCH": "a core error counter changed in the last 30 days, model below threshold",
+            "NONE": "neither"
+        },
+        "tiers": [
+            {
+                "setting": "A_deployed_nov",
+                "tier": "URGENT",
+                "drive_months": 73,
+                "failing_drive_months": 24,
+                "share_of_failing_drives": 0.4211,
+                "healthy_drive_months": 49,
+                "share_of_healthy_drives": 0.0026,
+                "precision": 0.3288
+            },
+            {
+                "setting": "A_deployed_nov",
+                "tier": "WATCH",
+                "drive_months": 388,
+                "failing_drive_months": 16,
+                "share_of_failing_drives": 0.2807,
+                "healthy_drive_months": 372,
+                "share_of_healthy_drives": 0.0199,
+                "precision": 0.0412
+            },
+            {
+                "setting": "A_deployed_nov",
+                "tier": "NONE",
+                "drive_months": 18249,
+                "failing_drive_months": 17,
+                "share_of_failing_drives": 0.2982,
+                "healthy_drive_months": 18232,
+                "share_of_healthy_drives": 0.9774,
+                "precision": 0.0009
+            },
+            {
+                "setting": "B_pooled_out_of_time",
+                "tier": "URGENT",
+                "drive_months": 219,
+                "failing_drive_months": 73,
+                "share_of_failing_drives": 0.5,
+                "healthy_drive_months": 146,
+                "share_of_healthy_drives": 0.0026,
+                "precision": 0.3333
+            },
+            {
+                "setting": "B_pooled_out_of_time",
+                "tier": "WATCH",
+                "drive_months": 1093,
+                "failing_drive_months": 40,
+                "share_of_failing_drives": 0.274,
+                "healthy_drive_months": 1053,
+                "share_of_healthy_drives": 0.0188,
+                "precision": 0.0366
+            },
+            {
+                "setting": "B_pooled_out_of_time",
+                "tier": "NONE",
+                "drive_months": 54802,
+                "failing_drive_months": 33,
+                "share_of_failing_drives": 0.226,
+                "healthy_drive_months": 54769,
+                "share_of_healthy_drives": 0.9786,
+                "precision": 0.0006
+            }
+        ]
+    },
     "note": "Evaluation only; the deployed model and threshold are unchanged.",
-    "runtime_seconds": 292.7
+    "runtime_seconds": 321.0
 }

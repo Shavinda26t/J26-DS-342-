@@ -138,3 +138,24 @@ def test_model_recall_rises_as_threshold_falls():
         ordered = group.sort_values("threshold", ascending=False)
         assert ordered["recall"].is_monotonic_increasing
         assert ordered["false_alarm_rate"].is_monotonic_increasing
+
+
+def test_two_tier_alerting_matches_the_tradeoff(tradeoff):
+    """URGENT is the model at its deployed threshold; URGENT + WATCH is the
+    30-day rule (every model catch is also a rule catch); NONE is the
+    silent-failure share. The dashboard serves these per-tier numbers."""
+    tiers = tradeoff["two_tier"]["tiers"]
+    silent = {s["setting"]: s for s in tradeoff["silent_failures"]}
+    for setting, approaches in tradeoff["settings"].items():
+        rows = {t["tier"]: t for t in tiers if t["setting"] == setting}
+        assert set(rows) == {"URGENT", "WATCH", "NONE"}
+        model = approaches["model @ deployed threshold"]
+        hybrid = approaches["hybrid: model @ deployed OR rule 30d"]
+        assert rows["URGENT"]["failing_drive_months"] == model["caught"]
+        assert (rows["URGENT"]["failing_drive_months"]
+                + rows["WATCH"]["failing_drive_months"]) == hybrid["caught"]
+        assert (rows["NONE"]["failing_drive_months"]
+                == silent[setting]["silent_no_core_counter_change"])
+        assert sum(r["share_of_failing_drives"] for r in rows.values()) == (
+            pytest.approx(1, abs=1e-3))
+        assert rows["URGENT"]["precision"] > rows["WATCH"]["precision"] > rows["NONE"]["precision"]
