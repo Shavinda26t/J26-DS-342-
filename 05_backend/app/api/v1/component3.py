@@ -80,7 +80,7 @@ def analyze_root_cause(request: RootCauseRequest):
 @router.post("/predict")
 def predict_from_csv(file: UploadFile = File(...)):
     """Score a CSV of daily SMART history (serial_number, date, smart_*_raw)
-    and return 7d/14d/30d failure risk with SHAP drivers and causal context."""
+    and return 30-day failure risk with SHAP drivers and causal context."""
     filename = (file.filename or "").lower()
     if not filename.endswith(".csv"):
         raise HTTPException(status_code=400, detail="Upload must be a .csv file.")
