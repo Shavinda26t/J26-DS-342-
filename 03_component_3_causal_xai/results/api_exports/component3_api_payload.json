@@ -5,13 +5,13 @@
         "prediction_horizon_days": 30,
         "model_context": "XGBoost reference failure-risk model",
         "api_schema_version": "1.0",
-        "generated_at_utc": "2026-10-19T11:51:55.584389+00:00",
+        "generated_at_utc": "2026-12-24T05:44:32.241711+00:00",
         "evidence_framework": {
             "predictive": "Global and local SHAP",
             "temporal": "PCMCI repeated stability analysis",
             "failure_risk": "Incident matched observational ATT risk-difference analysis"
         },
-        "interpretation_scope": "The exported results distinguish predictive attribution, stable temporal relationships, and matched observational failure-risk evidence. They support root-cause-oriented reasoning but do not prove physical causation."
+        "interpretation_scope": "The exported results distinguish predictive attribution, stable temporal relationships, and matched observational failure-risk evidence. They identify causally supported leading indicators but do not prove physical causation."
     },
     "dashboard_summary": {
         "canonical_factor_count": 16,
@@ -96,7 +96,7 @@
                 "evidence_stream_count": 3,
                 "classification": "HIGH_PRIORITY_ROOT_CAUSE_CANDIDATE",
                 "root_cause_candidate": true,
-                "explanation": "Reported Uncorrectable Errors ranked #6 in the global SHAP factor consensus, representing 8.65% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. PCMCI stability analysis identified 1 stable cross-factor temporal connection(s) involving this factor. Its strongest stable temporal relationship was Reallocated Sectors -> Reported Uncorrectable Errors. A degradation-focused temporal pathway was observed: Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s)). The matched incident analysis estimated a 14.15 percentage-point 30-day failure-risk difference (clustered-bootstrap 95% CI 9.52 to 19.05). Overall, this is a high-priority root-cause candidate because predictive evidence is complemented by strong matched failure-risk evidence. The conclusion remains observational rather than proof of physical causation."
+                "explanation": "Reported Uncorrectable Errors ranked #6 in the global SHAP factor consensus, representing 8.65% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. PCMCI stability analysis identified 1 stable cross-factor temporal connection(s) involving this factor. Its strongest stable temporal relationship was Reallocated Sectors -> Reported Uncorrectable Errors. A degradation-focused temporal pathway was observed: Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s)). The matched incident analysis estimated a 14.15 percentage-point 30-day failure-risk difference (clustered-bootstrap 95% CI 9.52 to 19.05). Overall, this is a high-priority leading indicator because predictive evidence is complemented by strong matched failure-risk evidence. The conclusion remains observational rather than proof of physical causation."
             }
         },
         {
@@ -166,7 +166,7 @@
                 "evidence_stream_count": 2,
                 "classification": "EXPLORATORY_ROOT_CAUSE_CANDIDATE",
                 "root_cause_candidate": true,
-                "explanation": "Current Pending Sectors ranked #15 in the global SHAP factor consensus, representing 1.16% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. No stable cross-factor PCMCI relationship was retained for this factor under the selected stability criterion. The matched incident analysis estimated a 6.38 percentage-point 30-day failure-risk difference (clustered-bootstrap 95% CI 0.00 to 14.58). Overall, this remains an exploratory root-cause candidate because the matched effect analysis contained very few failure outcomes."
+                "explanation": "Current Pending Sectors ranked #15 in the global SHAP factor consensus, representing 1.16% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. No stable cross-factor PCMCI relationship was retained for this factor under the selected stability criterion. The matched incident analysis estimated a 6.38 percentage-point 30-day failure-risk difference (clustered-bootstrap 95% CI 0.00 to 14.58). Overall, this remains an exploratory leading indicator because the matched effect analysis contained very few failure outcomes."
             }
         },
         {
@@ -446,7 +446,7 @@
                 "evidence_stream_count": 1,
                 "classification": "PREDICTIVE_SIGNAL_REQUIRES_SEMANTIC_REVIEW",
                 "root_cause_candidate": false,
-                "explanation": "Seek Error Rate ranked #3 in the global SHAP factor consensus, representing 9.64% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. No stable cross-factor PCMCI relationship was retained for this factor under the selected stability criterion. No matched incident failure-effect estimate was performed for this factor. The SMART semantic interpretation for this factor remains marked for review, so it should not be promoted to a physical root-cause claim without vendor-specific validation. Overall, this factor is retained as an explanatory signal, but root-cause interpretation should wait for semantic validation."
+                "explanation": "Seek Error Rate ranked #3 in the global SHAP factor consensus, representing 9.64% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. No stable cross-factor PCMCI relationship was retained for this factor under the selected stability criterion. No matched incident failure-effect estimate was performed for this factor. The SMART semantic interpretation for this factor remains marked for review, so it should not be promoted to a physical root-cause claim without vendor-specific validation. Overall, this factor is retained as an explanatory signal, but any causal interpretation should wait for semantic validation."
             }
         },
         {
@@ -481,7 +481,7 @@
                 "evidence_stream_count": 1,
                 "classification": "PREDICTIVE_SIGNAL_REQUIRES_SEMANTIC_REVIEW",
                 "root_cause_candidate": false,
-                "explanation": "Read Error Rate ranked #5 in the global SHAP factor consensus, representing 8.85% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. No stable cross-factor PCMCI relationship was retained for this factor under the selected stability criterion. No matched incident failure-effect estimate was performed for this factor. The SMART semantic interpretation for this factor remains marked for review, so it should not be promoted to a physical root-cause claim without vendor-specific validation. Overall, this factor is retained as an explanatory signal, but root-cause interpretation should wait for semantic validation."
+                "explanation": "Read Error Rate ranked #5 in the global SHAP factor consensus, representing 8.85% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. No stable cross-factor PCMCI relationship was retained for this factor under the selected stability criterion. No matched incident failure-effect estimate was performed for this factor. The SMART semantic interpretation for this factor remains marked for review, so it should not be promoted to a physical root-cause claim without vendor-specific validation. Overall, this factor is retained as an explanatory signal, but any causal interpretation should wait for semantic validation."
             }
         },
         {
@@ -516,7 +516,7 @@
                 "evidence_stream_count": 1,
                 "classification": "PREDICTIVE_SIGNAL_REQUIRES_SEMANTIC_REVIEW",
                 "root_cause_candidate": false,
-                "explanation": "Command Timeout / SMART 188 ranked #12 in the global SHAP factor consensus, representing 4.56% of normalized predictive importance across the population and failure-focused analyses; rank stability was MODERATE. No stable cross-factor PCMCI relationship was retained for this factor under the selected stability criterion. No matched incident failure-effect estimate was performed for this factor. The SMART semantic interpretation for this factor remains marked for review, so it should not be promoted to a physical root-cause claim without vendor-specific validation. Overall, this factor is retained as an explanatory signal, but root-cause interpretation should wait for semantic validation."
+                "explanation": "Command Timeout / SMART 188 ranked #12 in the global SHAP factor consensus, representing 4.56% of normalized predictive importance across the population and failure-focused analyses; rank stability was MODERATE. No stable cross-factor PCMCI relationship was retained for this factor under the selected stability criterion. No matched incident failure-effect estimate was performed for this factor. The SMART semantic interpretation for this factor remains marked for review, so it should not be promoted to a physical root-cause claim without vendor-specific validation. Overall, this factor is retained as an explanatory signal, but any causal interpretation should wait for semantic validation."
             }
         },
         {
@@ -551,7 +551,7 @@
                 "evidence_stream_count": 1,
                 "classification": "PREDICTIVE_SIGNAL_REQUIRES_SEMANTIC_REVIEW",
                 "root_cause_candidate": false,
-                "explanation": "Head Flying Hours / SMART 240 ranked #13 in the global SHAP factor consensus, representing 4.32% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. No stable cross-factor PCMCI relationship was retained for this factor under the selected stability criterion. No matched incident failure-effect estimate was performed for this factor. The SMART semantic interpretation for this factor remains marked for review, so it should not be promoted to a physical root-cause claim without vendor-specific validation. Overall, this factor is retained as an explanatory signal, but root-cause interpretation should wait for semantic validation."
+                "explanation": "Head Flying Hours / SMART 240 ranked #13 in the global SHAP factor consensus, representing 4.32% of normalized predictive importance across the population and failure-focused analyses; rank stability was HIGH. No stable cross-factor PCMCI relationship was retained for this factor under the selected stability criterion. No matched incident failure-effect estimate was performed for this factor. The SMART semantic interpretation for this factor remains marked for review, so it should not be promoted to a physical root-cause claim without vendor-specific validation. Overall, this factor is retained as an explanatory signal, but any causal interpretation should wait for semantic validation."
             }
         },
         {
@@ -645,7 +645,7 @@
             "strongest_sign_consistency": 0.8,
             "minimum_detection_rate_across_stable_lags": 1.0,
             "minimum_sign_consistency_across_stable_lags": 0.8,
-            "interpretation": "Stable fleet-level temporal dependency. This relationship supports temporal ordering but does not independently prove a physical causal mechanism."
+            "interpretation": "Stable fleet-level temporal dependency. This relationship supports temporal ordering but does not independently prove a physical causal mechanism. Failure is not a variable in the PCMCI graph; the link to failure comes from the matched ATT analysis."
         }
     ],
     "matched_failure_risk_evidence": [
@@ -725,18 +725,18 @@
         "TP": {
             "case_type": "TP",
             "hdd": {
-                "serial_number": null,
-                "observation_date": null
+                "serial_number": "ZHZ68X83",
+                "observation_date": "2025-11-13"
             },
             "prediction": {
                 "horizon_days": 30,
-                "failure_probability": null,
-                "predicted_label": null,
-                "actual_label": null,
-                "threshold": null
+                "failure_probability": 0.615536630153656,
+                "predicted_label": 1,
+                "actual_label": 1,
+                "threshold": 0.1357621550559997
             },
             "local_explanation": {
-                "text": "TP representative HDD The strongest factor-level local SHAP contributions pushing the model toward the failure output included Reported Uncorrectable Errors, Command Timeout / SMART 188, Reallocated Sectors. Important local contributions pushing the model away from the failure output included Seek Error Rate, Load Cycle Activity. The local prediction therefore aligns with fleet-level root-cause-oriented evidence for Reported Uncorrectable Errors, Reallocated Sectors. Reported Uncorrectable Errors contributed toward the model's failure output for this HDD and is also the high-priority fleet-level root-cause candidate. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as root-cause-oriented support rather than proof of an individual physical causal mechanism.",
+                "text": "TP representative HDD ZHZ68X83 on 2025-11-13. The model's recorded failure-risk prediction was 0.6155. The strongest factor-level local SHAP contributions pushing the model toward the failure output included Reported Uncorrectable Errors, Command Timeout / SMART 188, Reallocated Sectors. Important local contributions pushing the model away from the failure output included Seek Error Rate, Load Cycle Activity. The local prediction therefore aligns with fleet-level leading-indicator evidence for Reported Uncorrectable Errors, Reallocated Sectors. Reported Uncorrectable Errors contributed toward the model's failure output for this HDD and is also the high-priority fleet-level leading indicator. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
                 "top_factors": [
                     {
                         "case_type": "TP",
@@ -1009,18 +1009,18 @@
         "FP": {
             "case_type": "FP",
             "hdd": {
-                "serial_number": null,
-                "observation_date": null
+                "serial_number": "ZL005CV0",
+                "observation_date": "2025-11-30"
             },
             "prediction": {
                 "horizon_days": 30,
-                "failure_probability": null,
-                "predicted_label": null,
-                "actual_label": null,
-                "threshold": null
+                "failure_probability": 0.4361816942691803,
+                "predicted_label": 1,
+                "actual_label": 0,
+                "threshold": 0.1357621550559997
             },
             "local_explanation": {
-                "text": "FP representative HDD The strongest factor-level local SHAP contributions pushing the model toward the failure output included Command Timeout / SMART 188, Reported Uncorrectable Errors. Important local contributions pushing the model away from the failure output included Read Workload, Seek Error Rate, Drive Temperature. The local prediction therefore aligns with fleet-level root-cause-oriented evidence for Reported Uncorrectable Errors, Reallocated Sectors. Reported Uncorrectable Errors contributed toward the model's failure output for this HDD and is also the high-priority fleet-level root-cause candidate. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as root-cause-oriented support rather than proof of an individual physical causal mechanism.",
+                "text": "FP representative HDD ZL005CV0 on 2025-11-30. The model's recorded failure-risk prediction was 0.4362. The strongest factor-level local SHAP contributions pushing the model toward the failure output included Command Timeout / SMART 188, Reported Uncorrectable Errors. Important local contributions pushing the model away from the failure output included Read Workload, Seek Error Rate, Drive Temperature. The local prediction therefore aligns with fleet-level leading-indicator evidence for Reported Uncorrectable Errors, Reallocated Sectors. Reported Uncorrectable Errors contributed toward the model's failure output for this HDD and is also the high-priority fleet-level leading indicator. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
                 "top_factors": [
                     {
                         "case_type": "FP",
@@ -1293,18 +1293,18 @@
         "FN": {
             "case_type": "FN",
             "hdd": {
-                "serial_number": null,
-                "observation_date": null
+                "serial_number": "ZHZ5X875",
+                "observation_date": "2025-11-12"
             },
             "prediction": {
                 "horizon_days": 30,
-                "failure_probability": null,
-                "predicted_label": null,
-                "actual_label": null,
-                "threshold": null
+                "failure_probability": 5.640496601699852e-05,
+                "predicted_label": 0,
+                "actual_label": 1,
+                "threshold": 0.1357621550559997
             },
             "local_explanation": {
-                "text": "FN representative HDD Important local contributions pushing the model away from the failure output included Write Workload, Drive Temperature, Read Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level root-cause candidates. Reported Uncorrectable Errors is the high-priority fleet-level root-cause candidate, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as root-cause-oriented support rather than proof of an individual physical causal mechanism.",
+                "text": "FN representative HDD ZHZ5X875 on 2025-11-12. The model's recorded failure-risk prediction was 0.0001. Important local contributions pushing the model away from the failure output included Write Workload, Drive Temperature, Read Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level leading indicators. Reported Uncorrectable Errors is the high-priority fleet-level leading indicator, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
                 "top_factors": [
                     {
                         "case_type": "FN",
@@ -1577,18 +1577,18 @@
         "TN": {
             "case_type": "TN",
             "hdd": {
-                "serial_number": null,
-                "observation_date": null
+                "serial_number": "ZHZ661PA",
+                "observation_date": "2025-11-24"
             },
             "prediction": {
                 "horizon_days": 30,
-                "failure_probability": null,
-                "predicted_label": null,
-                "actual_label": null,
-                "threshold": null
+                "failure_probability": 8.605427865404636e-06,
+                "predicted_label": 0,
+                "actual_label": 0,
+                "threshold": 0.1357621550559997
             },
             "local_explanation": {
-                "text": "TN representative HDD Important local contributions pushing the model away from the failure output included Power Cycle Activity, Read Workload, Seek Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level root-cause candidates. Reported Uncorrectable Errors is the high-priority fleet-level root-cause candidate, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as root-cause-oriented support rather than proof of an individual physical causal mechanism.",
+                "text": "TN representative HDD ZHZ661PA on 2025-11-24. The model's recorded failure-risk prediction was 0.0000. Important local contributions pushing the model away from the failure output included Power Cycle Activity, Read Workload, Seek Error Rate. The strongest local prediction drivers do not provide direct instance-level confirmation of the fleet-level leading indicators. Reported Uncorrectable Errors is the high-priority fleet-level leading indicator, but for this particular HDD its local SHAP contribution did not push the model toward failure. This explanation separates instance-level predictive attribution from fleet-level temporal and matched observational evidence. It should be interpreted as leading-indicator support rather than proof of an individual physical causal mechanism.",
                 "top_factors": [
                     {
                         "case_type": "TN",
@@ -1861,8 +1861,8 @@
     },
     "warnings": [
         "SHAP values describe predictive attribution and are not causal effects.",
-        "PCMCI links describe stable temporal conditional dependencies under method assumptions.",
+        "PCMCI links describe stable temporal conditional dependencies between SMART attributes under method assumptions. Failure is not a PCMCI variable, so these links show how degradation propagates, not direct links to failure.",
         "Matched ATT values are observational failure-risk contrasts and remain subject to unmeasured confounding.",
-        "Fleet-level root-cause evidence must not be interpreted as proof that a factor physically caused failure in an individual HDD."
+        "Fleet-level leading-indicator evidence must not be interpreted as proof that a factor physically caused failure in an individual HDD."
     ]
 }

@@ -1,0 +1,19 @@
+{
+    "bootstrap": {
+        "iterations": 500,
+        "unit": "drive (serial_number)",
+        "interval": "95% percentile"
+    },
+    "alert_budget_definition": "Each day, the K drives with the highest predicted risk are flagged. A failing drive counts as detected if it was flagged on any day inside its failure horizon. Lead days are days_to_failure at the earliest such flag.",
+    "backtest": {
+        "horizon_days": 30,
+        "hyperparameters": "identical to 09b; scale_pos_weight recomputed per fold",
+        "exclusion_rule": "drives with a positive label in the evaluation month are removed from the training months (same rule as 08b)",
+        "note": "Evaluation only; the deployed model is not replaced.",
+        "pr_auc_mean": 0.15758259145277395,
+        "pr_auc_min": 0.13278475429048464,
+        "pr_auc_max": 0.20131563937518085,
+        "lift_mean": 131.20232184690235
+    },
+    "runtime_seconds": 727.6
+}

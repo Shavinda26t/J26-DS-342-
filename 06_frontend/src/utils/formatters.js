@@ -2,9 +2,9 @@ export const formatEnumLabel = (str) => {
   if (!str) return 'Not Available';
   
   const mapping = {
-    'HIGH_PRIORITY_ROOT_CAUSE_CANDIDATE': 'High-Priority Root-Cause Candidate',
+    'HIGH_PRIORITY_ROOT_CAUSE_CANDIDATE': 'High-Priority Leading Indicator',
     'SUPPORTING_DEGRADATION_FACTOR': 'Supporting Degradation Factor',
-    'EXPLORATORY_ROOT_CAUSE_CANDIDATE': 'Exploratory Root-Cause Candidate',
+    'EXPLORATORY_ROOT_CAUSE_CANDIDATE': 'Exploratory Leading Indicator',
     'PREDICTIVE_TEMPORAL_CONTEXT': 'Predictive Temporal Context',
     'PREDICTIVE_SIGNAL_REQUIRES_SEMANTIC_REVIEW': 'Predictive Signal (Requires Semantic Review)',
     'PREDICTIVE_ONLY': 'Predictive Only',

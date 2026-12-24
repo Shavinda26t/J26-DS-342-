@@ -271,7 +271,7 @@ const Dashboard = () => {
           <h2 className="dash-hero__title">HDD Health Research Framework</h2>
           <p className="dash-hero__sub">
             Unified overview of fleet failure prediction, adaptive digital-twin lifecycle
-            modelling, causal root-cause evidence, and safety-checked mitigation policy.
+            modelling, causally supported failure risk factors, and safety-checked mitigation policy.
             All figures come from held-out validation artifacts — none are recomputed here.
           </p>
           <div className="dash-chips">
@@ -406,7 +406,7 @@ const Dashboard = () => {
               <div className="dash-module__metric-value">{whole(c3.canonical_factor_count)}</div>
             </div>
             <div>
-              <div className="dash-module__metric-label">Root candidates</div>
+              <div className="dash-module__metric-label">Leading indicators</div>
               <div className="dash-module__metric-value">
                 {whole(c3.high_priority_root_cause_candidates)} high
               </div>
@@ -452,7 +452,7 @@ const Dashboard = () => {
       <section className="dash-cols">
         <article className="dash-panel">
           <div className="dash-panel__head">
-            <span className="dash-panel__title">Primary root-cause evidence</span>
+            <span className="dash-panel__title">Primary leading-indicator evidence</span>
             {primary && (
               <span className="badge badge-purple">{formatEnumLabel(primary.classification)}</span>
             )}
@@ -586,7 +586,7 @@ const Dashboard = () => {
                 )}
               </>
             ) : (
-              <div className="dash-callout">No root-cause candidates were returned.</div>
+              <div className="dash-callout">No leading indicators were returned.</div>
             )}
           </div>
         </article>
@@ -818,7 +818,7 @@ const Dashboard = () => {
         <div>
           <span className="dash-callout__title">Interpretation boundary</span>
           {interpretationWarning ||
-            'Root-cause classifications integrate predictive, temporal and matched observational evidence. They do not constitute proof of physical causation.'}
+            'Leading-indicator classifications integrate predictive, temporal and matched observational evidence. They do not constitute proof of physical causation.'}
         </div>
       </div>
 

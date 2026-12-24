@@ -125,7 +125,7 @@ const LocalFactorBars = ({ bars }) => (
 const DynamicPathway = ({ pathway }) => (
   <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
     <SectionHeading
-      title="2 · Dynamic Root-Cause Pathway (This HDD)"
+      title="2 · Dynamic Leading-Indicator Pathway (This HDD)"
       badge={pathway.active ? 'Active' : 'Weak / Inactive'}
       note={pathway.summary}
     />
@@ -169,7 +169,7 @@ const DynamicPathway = ({ pathway }) => (
     </div>
     {pathway.active && (
       <div style={{ fontSize: '0.72rem', color: '#94a3b8', borderTop: '1px solid #334155', paddingTop: '8px' }}>
-        Root-cause-oriented evidence: local contribution is this drive's SHAP share; temporal and matched risk
+        Leading-indicator evidence: local contribution is this drive's SHAP share; temporal and matched risk
         support are fleet-level observational estimates (not individual causal effects for this HDD).
       </div>
     )}

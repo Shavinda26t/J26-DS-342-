@@ -858,7 +858,7 @@ legend_elements = [
 
         marker="None",
 
-        label="RC = root-cause candidate",
+        label="LI = leading-indicator candidate",
     ),
 ]
 
@@ -1978,7 +1978,7 @@ ax.text(
 
     0.94,
 
-    "Root-Cause-Oriented HDD Degradation Evidence Pathway",
+    "HDD Degradation and Failure Risk-Factor Evidence Pathway",
 
     ha="center",
 
@@ -2002,8 +2002,8 @@ ax.text(
 
     (
         "Interpretation: observational temporal and matched "
-        "risk evidence. The pathway supports root-cause-oriented "
-        "reasoning but does not prove a physical causal mechanism."
+        "risk evidence. The pathway identifies causally supported "
+        "leading indicators but does not prove a physical causal mechanism."
     ),
 
     ha="center",
@@ -2158,7 +2158,7 @@ figure_manifest = pd.DataFrame(
                 (
                     "Shows factor-level global SHAP "
                     "importance with PCMCI, matched ATT "
-                    "and root-cause-candidate markers."
+                    "and leading-indicator markers."
                 ),
         },
 
@@ -2208,8 +2208,8 @@ figure_manifest = pd.DataFrame(
                 (
                     "Combines degradation temporal "
                     "evidence with matched failure-risk "
-                    "evidence for root-cause-oriented "
-                    "reasoning."
+                    "evidence to identify leading "
+                    "indicators of failure."
                 ),
         },
 

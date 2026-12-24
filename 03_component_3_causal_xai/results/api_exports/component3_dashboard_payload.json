@@ -73,7 +73,7 @@
             "strongest_sign_consistency": 0.8,
             "minimum_detection_rate_across_stable_lags": 1.0,
             "minimum_sign_consistency_across_stable_lags": 0.8,
-            "interpretation": "Stable fleet-level temporal dependency. This relationship supports temporal ordering but does not independently prove a physical causal mechanism."
+            "interpretation": "Stable fleet-level temporal dependency. This relationship supports temporal ordering but does not independently prove a physical causal mechanism. Failure is not a variable in the PCMCI graph; the link to failure comes from the matched ATT analysis."
         }
     ],
     "matched_failure_risk_evidence": [
@@ -136,15 +136,15 @@
         "TP": {
             "case_type": "TP",
             "hdd": {
-                "serial_number": null,
-                "observation_date": null
+                "serial_number": "ZHZ68X83",
+                "observation_date": "2025-11-13"
             },
             "prediction": {
                 "horizon_days": 30,
-                "failure_probability": null,
-                "predicted_label": null,
-                "actual_label": null,
-                "threshold": null
+                "failure_probability": 0.615536630153656,
+                "predicted_label": 1,
+                "actual_label": 1,
+                "threshold": 0.1357621550559997
             },
             "top_factors": [
                 {
@@ -317,15 +317,15 @@
         "FP": {
             "case_type": "FP",
             "hdd": {
-                "serial_number": null,
-                "observation_date": null
+                "serial_number": "ZL005CV0",
+                "observation_date": "2025-11-30"
             },
             "prediction": {
                 "horizon_days": 30,
-                "failure_probability": null,
-                "predicted_label": null,
-                "actual_label": null,
-                "threshold": null
+                "failure_probability": 0.4361816942691803,
+                "predicted_label": 1,
+                "actual_label": 0,
+                "threshold": 0.1357621550559997
             },
             "top_factors": [
                 {
@@ -498,15 +498,15 @@
         "FN": {
             "case_type": "FN",
             "hdd": {
-                "serial_number": null,
-                "observation_date": null
+                "serial_number": "ZHZ5X875",
+                "observation_date": "2025-11-12"
             },
             "prediction": {
                 "horizon_days": 30,
-                "failure_probability": null,
-                "predicted_label": null,
-                "actual_label": null,
-                "threshold": null
+                "failure_probability": 5.640496601699852e-05,
+                "predicted_label": 0,
+                "actual_label": 1,
+                "threshold": 0.1357621550559997
             },
             "top_factors": [
                 {
@@ -679,15 +679,15 @@
         "TN": {
             "case_type": "TN",
             "hdd": {
-                "serial_number": null,
-                "observation_date": null
+                "serial_number": "ZHZ661PA",
+                "observation_date": "2025-11-24"
             },
             "prediction": {
                 "horizon_days": 30,
-                "failure_probability": null,
-                "predicted_label": null,
-                "actual_label": null,
-                "threshold": null
+                "failure_probability": 8.605427865404636e-06,
+                "predicted_label": 0,
+                "actual_label": 0,
+                "threshold": 0.1357621550559997
             },
             "top_factors": [
                 {
@@ -858,5 +858,5 @@
             ]
         }
     },
-    "interpretation_warning": "Root-cause classifications integrate predictive, temporal, and matched observational evidence. They do not constitute proof of physical causation."
+    "interpretation_warning": "Leading-indicator classifications integrate predictive, temporal, and matched observational evidence. They do not constitute proof of physical causation."
 }

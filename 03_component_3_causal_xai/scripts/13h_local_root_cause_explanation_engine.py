@@ -28,6 +28,11 @@ SHAP_LOCAL_DIR = (
     / "local"
 )
 
+SELECTED_CASES_FILE = (
+    SHAP_LOCAL_DIR
+    / "selected_local_cases.csv"
+)
+
 INTEGRATED_INTERIM_DIR = (
     DATA_ROOT
     / "interim"
@@ -1408,6 +1413,40 @@ def process_local_case(
             ),
     }
 
+    # ------------------------------------------------------
+    # Fill missing case metadata from 10b's case selection
+    # ------------------------------------------------------
+    # The per-case local SHAP files hold feature rows only, so the
+    # serial number, date, probability, labels and threshold come
+    # from selected_local_cases.csv.
+
+    if SELECTED_CASES_FILE.exists():
+
+        selected = pd.read_csv(
+            SELECTED_CASES_FILE
+        )
+
+        selected_row = selected[
+            selected["case_type"] == case_type
+        ]
+
+        if len(selected_row) == 1:
+
+            selected_row = selected_row.iloc[0]
+
+            fallback = {
+                "serial_number": str(selected_row["serial_number"]),
+                "date": str(selected_row["date"]),
+                "predicted_probability": float(selected_row["predicted_probability"]),
+                "actual_label": int(selected_row["actual"]),
+                "predicted_label": int(selected_row["predicted_label"]),
+                "threshold": float(selected_row["threshold"]),
+            }
+
+            for key, value in fallback.items():
+                if metadata.get(key) is None:
+                    metadata[key] = value
+
 
     # ------------------------------------------------------
     # Build human-readable local explanation
@@ -1427,7 +1466,7 @@ def process_local_case(
 
         explanation_parts.append(
 
-            f"HDD "
+            f"{case_type} representative HDD "
             f"{metadata['serial_number']}"
         )
 
@@ -1448,6 +1487,11 @@ def process_local_case(
         ] += (
             f" on {metadata['date']}"
         )
+
+
+    explanation_parts[
+        0
+    ] += "."
 
 
     if metadata[
@@ -1592,7 +1636,7 @@ def process_local_case(
         explanation_parts.append(
 
             "The local prediction therefore aligns "
-            "with fleet-level root-cause-oriented "
+            "with fleet-level leading-indicator "
             f"evidence for {aligned_names}."
         )
 
@@ -1604,7 +1648,7 @@ def process_local_case(
             "The strongest local prediction drivers "
             "do not provide direct instance-level "
             "confirmation of the fleet-level "
-            "root-cause candidates."
+            "leading indicators."
         )
 
 
@@ -1644,7 +1688,7 @@ def process_local_case(
                 "toward the model's failure output "
                 "for this HDD and is also the "
                 "high-priority fleet-level "
-                "root-cause candidate."
+                "leading indicator."
             )
 
 
@@ -1657,8 +1701,8 @@ def process_local_case(
             explanation_parts.append(
 
                 f"{row['factor_name']} is the "
-                "high-priority fleet-level root-cause "
-                "candidate, but for this particular "
+                "high-priority fleet-level leading "
+                "indicator, but for this particular "
                 "HDD its local SHAP contribution did "
                 "not push the model toward failure."
             )
@@ -1669,8 +1713,8 @@ def process_local_case(
             explanation_parts.append(
 
                 f"{row['factor_name']} is the "
-                "high-priority fleet-level root-cause "
-                "candidate, while its local SHAP "
+                "high-priority fleet-level leading "
+                "indicator, while its local SHAP "
                 "representations showed mixed "
                 "direction for this HDD."
             )
@@ -1685,7 +1729,7 @@ def process_local_case(
         "This explanation separates instance-level "
         "predictive attribution from fleet-level "
         "temporal and matched observational evidence. "
-        "It should be interpreted as root-cause-oriented "
+        "It should be interpreted as leading-indicator "
         "support rather than proof of an individual "
         "physical causal mechanism."
     )

@@ -385,7 +385,7 @@ def _causal_context(top_factors: List[Dict[str, Any]]) -> List[str]:
                 f"{int(round(runs * 5))}/5 PCMCI runs" if runs else "stable"
             )
             notes.append(
-                f"Causal pathway: {pathway.get('source_factor_name')}"
+                f"Temporal degradation pathway: {pathway.get('source_factor_name')}"
                 f" \u2192 {pathway.get('target_factor_name')} "
                 f"(temporal dependency, detected in {runs_text}; "
                 f"temporal ordering evidence only, not a proven mechanism)."
@@ -911,10 +911,10 @@ def _local_root_cause_explanation(
                 "In the fleet evidence catalog this factor is classified as "
                 f"{classification.replace('_', ' ').lower()}"
                 + (
-                    ", and it is flagged as a root-cause candidate for the "
-                    "fleet population."
+                    ", and it is flagged as a leading indicator of failure for "
+                    "the fleet population."
                     if candidate
-                    else ", and it is not treated as a root-cause candidate."
+                    else ", and it is not treated as a leading indicator."
                 )
             )
 
@@ -1487,13 +1487,13 @@ def _dynamic_root_cause_pathway(
 
     if active:
         summary = (
-            "Root-cause-oriented pathway active: locally important "
+            "Leading-indicator pathway active: locally important "
             "factors for this HDD also carry fleet-level temporal or "
             "matched observational support."
         )
     else:
         summary = (
-            "Root-cause-oriented pathway weak/inactive for this HDD: "
+            "Leading-indicator pathway weak/inactive for this HDD: "
             "no locally important factor carries strong fleet-level "
             "temporal or matched support, or the prediction is not "
             "flagged. No root cause is claimed."
@@ -1830,7 +1830,7 @@ def predict_from_csv_bytes(raw_bytes: bytes) -> Dict[str, Any]:
             "thresholds_source": "validation best-F1 (per horizon)",
             "dynamic_scope": (
                 "Per-drive dynamic: risk scores, local SHAP, local "
-                "factor ranking, local root-cause narrative."
+                "factor ranking, local risk-factor narrative."
             ),
             "static_scope": (
                 "Fleet-level research evidence (PCMCI pathways, matched "

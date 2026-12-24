@@ -430,7 +430,7 @@ component_metadata = {
             "The exported results distinguish predictive "
             "attribution, stable temporal relationships, "
             "and matched observational failure-risk evidence. "
-            "They support root-cause-oriented reasoning but "
+            "They identify causally supported leading indicators but "
             "do not prove physical causation."
         ),
 }
@@ -812,7 +812,9 @@ for _, row in temporal_pathways.iterrows():
         "Stable fleet-level temporal dependency. "
         "This relationship supports temporal ordering "
         "but does not independently prove a physical "
-        "causal mechanism."
+        "causal mechanism. Failure is not a variable in "
+        "the PCMCI graph; the link to failure comes from "
+        "the matched ATT analysis."
     )
 
 
@@ -1193,7 +1195,11 @@ component3_payload = {
 
             (
                 "PCMCI links describe stable temporal "
-                "conditional dependencies under method assumptions."
+                "conditional dependencies between SMART "
+                "attributes under method assumptions. Failure "
+                "is not a PCMCI variable, so these links show "
+                "how degradation propagates, not direct links "
+                "to failure."
             ),
 
             (
@@ -1203,7 +1209,7 @@ component3_payload = {
             ),
 
             (
-                "Fleet-level root-cause evidence must not "
+                "Fleet-level leading-indicator evidence must not "
                 "be interpreted as proof that a factor physically "
                 "caused failure in an individual HDD."
             ),
@@ -1287,7 +1293,7 @@ dashboard_payload = {
 
     "interpretation_warning":
         (
-            "Root-cause classifications integrate "
+            "Leading-indicator classifications integrate "
             "predictive, temporal, and matched "
             "observational evidence. They do not "
             "constitute proof of physical causation."
@@ -1473,7 +1479,7 @@ field_manifest = pd.DataFrame(
 
             "meaning":
                 (
-                    "Fleet-level integrated root-cause "
+                    "Fleet-level integrated leading-indicator "
                     "candidate evidence"
                 ),
         },

@@ -171,7 +171,7 @@ export const UploadedHddAnalysis = ({ pred }) => {
       {narrative && (
         <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.55 }}>
           <div style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '8px' }}>
-            Local Root-Cause Explanation
+            Local Risk-Factor Explanation
           </div>
 
           {/* Plain-language summary (default) */}
@@ -278,7 +278,7 @@ export const UploadedHddAnalysis = ({ pred }) => {
 
       <div>
         <div style={{ fontWeight: 600, color: '#e2e8f0', fontSize: '0.82rem', marginBottom: '8px' }}>
-          Local Root-Cause Factor Ranking (30d)
+          Local Risk-Factor Ranking (30d)
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           {ranking.slice(0, 8).map((entry) => {
@@ -366,8 +366,8 @@ const PredictPanel = ({ onPredictionChange }) => {
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0 }}>
           Upload a drive history CSV to run a fully dynamic per-drive analysis: risk scoring, local SHAP,
-          local root-cause factor ranking, local explanation narrative, and the single-HDD prediction
-          dashboard (local factor evidence bars and the dynamic root-cause pathway for this drive).
+          local risk-factor ranking, local explanation narrative, and the single-HDD prediction
+          dashboard (local factor evidence bars and the dynamic leading-indicator pathway for this drive).
           Fleet-level research evidence (PCMCI, matched ATT, evidence catalog, figures) is static and is
           reused read-only — it is never recomputed by an upload.
         </p>

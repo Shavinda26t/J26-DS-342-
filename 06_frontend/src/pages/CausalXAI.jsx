@@ -75,7 +75,7 @@ const CausalXAI = () => {
           </h1>
           <div style={{ display: 'flex', gap: '10px' }}>
             <span className="badge badge-blue">Prediction Horizon: 30 Days</span>
-            <span className="badge badge-purple">Root-Cause-Oriented Observational Evidence</span>
+            <span className="badge badge-purple">Leading-Indicator Observational Evidence</span>
           </div>
         </div>
         <p className="c3-subtitle">
@@ -122,7 +122,7 @@ const CausalXAI = () => {
           {/* Fleet Metric Summary Cards */}
           <FailureExplanation summary={summary} showWarning={false} />
 
-          {/* Root Cause Candidate Hierarchy */}
+          {/* Leading-Indicator Hierarchy */}
           <RootCausePanel candidates={rootCauses} />
 
           {/* Research Visualizations */}

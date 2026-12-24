@@ -10,7 +10,7 @@ const PAGE_META = {
   '/dashboard': { title: 'System Overview', subtitle: 'Fleet health, drift and reliability at a glance' },
   '/fleet': { title: 'Fleet Intelligence', subtitle: 'SMART anomaly monitoring (C1)' },
   '/digital-twin': { title: 'Digital Twin', subtitle: 'Simulation & scenario modelling (C2)' },
-  '/causal-xai': { title: 'Causal XAI', subtitle: 'Root-cause explanations & evidence (C3)' },
+  '/causal-xai': { title: 'Causal XAI', subtitle: 'Leading-indicator explanations & evidence (C3)' },
   '/safe-rl': { title: 'Safe Optimization', subtitle: 'Risk-aware migration policies (C4)' },
 };
 

@@ -28,7 +28,7 @@ const FailureExplanation = ({ summary, showWarning = false, showMetrics = true }
         </div>
 
         <div className="card metric-card" style={{ borderColor: 'rgba(239, 68, 68, 0.4)' }}>
-          <span className="metric-label">Primary Root-Cause Candidate</span>
+          <span className="metric-label">Primary Leading Indicator</span>
           <span className="metric-value" style={{ color: '#fca5a5', fontSize: '1.25rem' }}>
             {summary.primary_root_cause_candidate || 'Not available in API payload'}
           </span>
