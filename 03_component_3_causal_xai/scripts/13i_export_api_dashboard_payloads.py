@@ -812,7 +812,9 @@ for _, row in temporal_pathways.iterrows():
         "Stable fleet-level temporal dependency. "
         "This relationship supports temporal ordering "
         "but does not independently prove a physical "
-        "causal mechanism."
+        "causal mechanism. Failure is not a variable in "
+        "the PCMCI graph; the link to failure comes from "
+        "the matched ATT analysis."
     )
 
 
@@ -1193,7 +1195,11 @@ component3_payload = {
 
             (
                 "PCMCI links describe stable temporal "
-                "conditional dependencies under method assumptions."
+                "conditional dependencies between SMART "
+                "attributes under method assumptions. Failure "
+                "is not a PCMCI variable, so these links show "
+                "how degradation propagates, not direct links "
+                "to failure."
             ),
 
             (

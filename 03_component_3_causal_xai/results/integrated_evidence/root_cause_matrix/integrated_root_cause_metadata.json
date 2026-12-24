@@ -2,7 +2,7 @@
     "framework_name": "Integrated Causal-XAI Failure Risk-Factor Evidence Framework",
     "evidence_streams": [
         "Global SHAP predictive evidence",
-        "PCMCI temporal-dependency evidence",
+        "PCMCI temporal-dependency evidence (between SMART attributes; failure is not a PCMCI variable)",
         "Matched incident ATT failure-risk evidence"
     ],
     "integration_method": "Rule-based qualitative integration. Evidence-stream values are preserved separately and are not added into a numerical causal score.",

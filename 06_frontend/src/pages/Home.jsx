@@ -40,7 +40,7 @@ const FEATURES = [
     title: 'Causal XAI',
     badge: 'C3',
     description:
-      'Go beyond black-box scores — causal discovery and SHAP explanations show exactly why a drive is at risk.',
+      'Go beyond black-box scores — SHAP, temporal degradation pathways and matched failure-risk evidence show which signals drive a drive\'s risk.',
   },
   {
     to: '/safe-rl',
@@ -62,7 +62,7 @@ const STEPS = [
   {
     icon: IconSparkles,
     title: 'Explain',
-    description: 'Causal discovery and SHAP analysis surface causally supported leading indicators, not just raw failure probabilities.',
+    description: 'Temporal analysis, matched failure-risk evidence and SHAP surface causally supported leading indicators, not just raw failure probabilities.',
   },
   {
     icon: IconRefreshCw,

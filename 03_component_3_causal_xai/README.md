@@ -275,7 +275,10 @@ workload, load-cycle and temperature variables.
   indicator", not a proven physical root cause.
 - Failure is not a node in the PCMCI graph, so the temporal evidence describes
   how degradation spreads between SMART attributes. It does not show direct
-  links to failure.
+  links to failure. The two causal streams form a chain: PCMCI shows reallocated
+  sectors → reported uncorrectable errors (3-day lag), and the matched ATT shows
+  that new uncorrectable errors raise 30-day failure risk (+14.2 pp). Each link
+  rests on its own assumptions.
 - The predictive and causal evidence overlap only partly. The SHAP top-10 is
   dominated by variability features (SMART 187, 1, 241/242, 194), while the
   causal evidence centres on error counters. This gap is a finding in itself.

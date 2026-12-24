@@ -385,7 +385,7 @@ def _causal_context(top_factors: List[Dict[str, Any]]) -> List[str]:
                 f"{int(round(runs * 5))}/5 PCMCI runs" if runs else "stable"
             )
             notes.append(
-                f"Causal pathway: {pathway.get('source_factor_name')}"
+                f"Temporal degradation pathway: {pathway.get('source_factor_name')}"
                 f" \u2192 {pathway.get('target_factor_name')} "
                 f"(temporal dependency, detected in {runs_text}; "
                 f"temporal ordering evidence only, not a proven mechanism)."

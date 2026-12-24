@@ -73,7 +73,7 @@
             "strongest_sign_consistency": 0.8,
             "minimum_detection_rate_across_stable_lags": 1.0,
             "minimum_sign_consistency_across_stable_lags": 0.8,
-            "interpretation": "Stable fleet-level temporal dependency. This relationship supports temporal ordering but does not independently prove a physical causal mechanism."
+            "interpretation": "Stable fleet-level temporal dependency. This relationship supports temporal ordering but does not independently prove a physical causal mechanism. Failure is not a variable in the PCMCI graph; the link to failure comes from the matched ATT analysis."
         }
     ],
     "matched_failure_risk_evidence": [

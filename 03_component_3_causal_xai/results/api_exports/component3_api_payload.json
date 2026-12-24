@@ -5,7 +5,7 @@
         "prediction_horizon_days": 30,
         "model_context": "XGBoost reference failure-risk model",
         "api_schema_version": "1.0",
-        "generated_at_utc": "2026-12-24T04:53:29.714760+00:00",
+        "generated_at_utc": "2026-12-24T05:40:48.638126+00:00",
         "evidence_framework": {
             "predictive": "Global and local SHAP",
             "temporal": "PCMCI repeated stability analysis",
@@ -645,7 +645,7 @@
             "strongest_sign_consistency": 0.8,
             "minimum_detection_rate_across_stable_lags": 1.0,
             "minimum_sign_consistency_across_stable_lags": 0.8,
-            "interpretation": "Stable fleet-level temporal dependency. This relationship supports temporal ordering but does not independently prove a physical causal mechanism."
+            "interpretation": "Stable fleet-level temporal dependency. This relationship supports temporal ordering but does not independently prove a physical causal mechanism. Failure is not a variable in the PCMCI graph; the link to failure comes from the matched ATT analysis."
         }
     ],
     "matched_failure_risk_evidence": [
@@ -1861,7 +1861,7 @@
     },
     "warnings": [
         "SHAP values describe predictive attribution and are not causal effects.",
-        "PCMCI links describe stable temporal conditional dependencies under method assumptions.",
+        "PCMCI links describe stable temporal conditional dependencies between SMART attributes under method assumptions. Failure is not a PCMCI variable, so these links show how degradation propagates, not direct links to failure.",
         "Matched ATT values are observational failure-risk contrasts and remain subject to unmeasured confounding.",
         "Fleet-level leading-indicator evidence must not be interpreted as proof that a factor physically caused failure in an individual HDD."
     ]

@@ -35,7 +35,7 @@ const MODULES = [
     icon: IconNetwork,
     tone: 'green',
     title: 'Component 3 — Causal XAI',
-    description: 'PCMCI causal discovery plus SHAP for leading-indicator panels and evidence-ranked factors.',
+    description: 'PCMCI temporal degradation pathways, matched failure-risk estimates and SHAP for leading-indicator panels and evidence-ranked factors.',
   },
   {
     icon: IconShield,

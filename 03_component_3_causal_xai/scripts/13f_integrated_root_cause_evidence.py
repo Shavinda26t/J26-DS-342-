@@ -1577,7 +1577,11 @@ if len(
         "between degradation-related HDD factors. "
         "This supports temporal ordering evidence "
         "but does not by itself establish a physical "
-        "causal mechanism."
+        "causal mechanism. Failure is not a PCMCI "
+        "variable: the pathway describes degradation "
+        "propagation, and the matched ATT analysis "
+        "provides the link from its end point to "
+        "failure risk."
     )
 
 
@@ -1755,7 +1759,7 @@ metadata = {
         [
             "Global SHAP predictive evidence",
 
-            "PCMCI temporal-dependency evidence",
+            "PCMCI temporal-dependency evidence (between SMART attributes; failure is not a PCMCI variable)",
 
             "Matched incident ATT failure-risk evidence",
         ],
