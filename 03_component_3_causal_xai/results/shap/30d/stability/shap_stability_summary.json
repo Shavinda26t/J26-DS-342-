@@ -1,0 +1,179 @@
+{
+    "horizon_days": 30,
+    "evaluation_month": "2025-11",
+    "explanation_sample": {
+        "positive_rows": 908,
+        "negative_rows": 5000
+    },
+    "models_compared": [
+        "deployed (Aug-Sep, seed 42)",
+        "Aug-Sep, seed 7",
+        "Aug-Sep, seed 123",
+        "Aug-Sep, seed 2024",
+        "Aug, seed 42",
+        "Aug-Oct, seed 42"
+    ],
+    "features": 176,
+    "factors": 16,
+    "comparison_groups": {
+        "seed": [
+            "deployed (Aug-Sep, seed 42)",
+            "Aug-Sep, seed 7",
+            "Aug-Sep, seed 123",
+            "Aug-Sep, seed 2024"
+        ],
+        "window": [
+            "deployed (Aug-Sep, seed 42)",
+            "Aug, seed 42",
+            "Aug-Oct, seed 42"
+        ]
+    },
+    "cross_model": {
+        "seed": {
+            "feature_level": {
+                "pairs": 6,
+                "top_k": 10,
+                "global_spearman_min": 0.969,
+                "global_spearman_median": 0.98,
+                "global_topk_jaccard_min": 0.818,
+                "global_topk_jaccard_median": 0.818,
+                "failure_rows_top1_agreement_median": 0.841,
+                "failure_rows_top5_jaccard_median": 0.667
+            },
+            "factor_level": {
+                "pairs": 6,
+                "top_k": 5,
+                "global_spearman_min": 0.985,
+                "global_spearman_median": 0.994,
+                "global_topk_jaccard_min": 1.0,
+                "global_topk_jaccard_median": 1.0,
+                "failure_rows_top1_agreement_median": 0.787,
+                "failure_rows_top5_jaccard_median": 1.0
+            }
+        },
+        "window": {
+            "feature_level": {
+                "pairs": 3,
+                "top_k": 10,
+                "global_spearman_min": 0.849,
+                "global_spearman_median": 0.85,
+                "global_topk_jaccard_min": 0.333,
+                "global_topk_jaccard_median": 0.429,
+                "failure_rows_top1_agreement_median": 0.557,
+                "failure_rows_top5_jaccard_median": 0.25
+            },
+            "factor_level": {
+                "pairs": 3,
+                "top_k": 5,
+                "global_spearman_min": 0.903,
+                "global_spearman_median": 0.921,
+                "global_topk_jaccard_min": 0.667,
+                "global_topk_jaccard_median": 0.667,
+                "failure_rows_top1_agreement_median": 0.385,
+                "failure_rows_top5_jaccard_median": 0.429
+            }
+        }
+    },
+    "top_factors_by_model": {
+        "deployed (Aug-Sep, seed 42)": [
+            "TEMPERATURE",
+            "REPORTED_UNCORRECTABLE",
+            "READ_WORKLOAD",
+            "SEEK_ERROR_RATE",
+            "WRITE_WORKLOAD"
+        ],
+        "Aug-Sep, seed 7": [
+            "TEMPERATURE",
+            "REPORTED_UNCORRECTABLE",
+            "READ_WORKLOAD",
+            "WRITE_WORKLOAD",
+            "SEEK_ERROR_RATE"
+        ],
+        "Aug-Sep, seed 123": [
+            "TEMPERATURE",
+            "REPORTED_UNCORRECTABLE",
+            "READ_WORKLOAD",
+            "WRITE_WORKLOAD",
+            "SEEK_ERROR_RATE"
+        ],
+        "Aug-Sep, seed 2024": [
+            "TEMPERATURE",
+            "READ_WORKLOAD",
+            "REPORTED_UNCORRECTABLE",
+            "WRITE_WORKLOAD",
+            "SEEK_ERROR_RATE"
+        ],
+        "Aug, seed 42": [
+            "REPORTED_UNCORRECTABLE",
+            "READ_WORKLOAD",
+            "SEEK_ERROR_RATE",
+            "TEMPERATURE",
+            "READ_ERROR_RATE"
+        ],
+        "Aug-Oct, seed 42": [
+            "REPORTED_UNCORRECTABLE",
+            "TEMPERATURE",
+            "READ_WORKLOAD",
+            "SEEK_ERROR_RATE",
+            "WRITE_WORKLOAD"
+        ]
+    },
+    "day_to_day": {
+        "drives": 118,
+        "failing_drives": 57,
+        "alert_budget_drives_per_day": 25,
+        "consecutive_day_pairs": 2739,
+        "summary": [
+            {
+                "level": "factor",
+                "drives": "failing drives",
+                "n_drives": 57,
+                "day_pairs": 1079,
+                "top1_same_median_over_drives": 0.897,
+                "top5_jaccard_median_over_drives": 0.903
+            },
+            {
+                "level": "factor",
+                "drives": "flagged, not failing",
+                "n_drives": 61,
+                "day_pairs": 1660,
+                "top1_same_median_over_drives": 0.897,
+                "top5_jaccard_median_over_drives": 0.877
+            },
+            {
+                "level": "feature",
+                "drives": "failing drives",
+                "n_drives": 57,
+                "day_pairs": 1079,
+                "top1_same_median_over_drives": 0.929,
+                "top5_jaccard_median_over_drives": 0.874
+            },
+            {
+                "level": "feature",
+                "drives": "flagged, not failing",
+                "n_drives": 61,
+                "day_pairs": 1660,
+                "top1_same_median_over_drives": 0.966,
+                "top5_jaccard_median_over_drives": 0.851
+            },
+            {
+                "level": "factor",
+                "drives": "all",
+                "n_drives": 118,
+                "day_pairs": 2739,
+                "top1_same_median_over_drives": 0.897,
+                "top5_jaccard_median_over_drives": 0.896
+            },
+            {
+                "level": "feature",
+                "drives": "all",
+                "n_drives": 118,
+                "day_pairs": 2739,
+                "top1_same_median_over_drives": 0.931,
+                "top5_jaccard_median_over_drives": 0.865
+            }
+        ]
+    },
+    "note": "Evaluation only; no model is replaced.",
+    "runtime_seconds": 426.0
+}
