@@ -292,4 +292,15 @@ prediction. Rerun `13i` after changing any upstream result.
 
 ## Tests
 
-No automated tests yet. `tests/` is the place for them.
+```bash
+python -m pytest tests
+```
+
+| File | Checks |
+|---|---|
+| `test_split_integrity.py` | Splits cover the expected months in time order; drives that fail in a later split never appear in an earlier one (the 08b rule) |
+| `test_matched_pairs.py` | Every match set is one treated + one control drive on the same date, with the same exact state and the right treatment flags; the published ATT recomputes from the pairs |
+| `test_api_exports.py` | Exports keep the fields the backend and frontend read; headline numbers agree across payloads and with the ATT summary; representative cases are labelled consistently |
+
+The split and matching tests read git-ignored data under `data/` and skip
+when it is missing. The export tests read committed JSON and always run.
