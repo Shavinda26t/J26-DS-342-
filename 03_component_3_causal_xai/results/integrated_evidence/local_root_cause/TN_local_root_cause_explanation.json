@@ -172,7 +172,7 @@
             "failure_risk_ci_lower_pp": 9.523809523809524,
             "failure_risk_ci_upper_pp": 19.047619047619047,
             "degradation_temporal_pathway_available": true,
-            "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 3 day(s))",
+            "degradation_temporal_pathways": "Reallocated Sectors -> Reported Uncorrectable Errors (lag 1 day(s))",
             "local_importance_share": 0.08287618921733364,
             "local_importance_share_pct": 8.287618921733364,
             "local_factor_rank": 5,

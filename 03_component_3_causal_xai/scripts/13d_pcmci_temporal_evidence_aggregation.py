@@ -739,8 +739,38 @@ for (
     ]
 ):
 
-    strongest_index = (
+    # The reported lag must have one direction in every seed. A lag whose
+    # sign flips between seeds can have a large |MCI| but no stable
+    # direction, so it is used only when no sign-consistent lag exists.
+    largest = group.loc[
         group[
+            "median_abs_mci"
+        ]
+        .idxmax()
+    ]
+
+    consistent = group[
+        group[
+            "sign_consistency"
+        ]
+        >= 1.0
+    ]
+
+    if consistent.empty:
+
+        lag_pool = group
+
+        lag_rule = "LARGEST_MAGNITUDE_NO_SIGN_CONSISTENT_LAG"
+
+    else:
+
+        lag_pool = consistent
+
+        lag_rule = "LARGEST_MAGNITUDE_AMONG_SIGN_CONSISTENT_LAGS"
+
+
+    strongest_index = (
+        lag_pool[
             "median_abs_mci"
         ]
         .idxmax()
@@ -877,6 +907,28 @@ for (
                 float(
                     strongest[
                         "sign_consistency"
+                    ]
+                ),
+
+            "strongest_lag_rule":
+                lag_rule,
+
+            "strongest_dependency_sign":
+                strongest[
+                    "dependency_sign"
+                ],
+
+            "largest_magnitude_lag_days":
+                int(
+                    largest[
+                        "lag_days"
+                    ]
+                ),
+
+            "largest_magnitude_median_mci":
+                float(
+                    largest[
+                        "median_mci"
                     ]
                 ),
 

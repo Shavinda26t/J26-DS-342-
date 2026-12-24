@@ -770,6 +770,12 @@ for _, row in temporal_pathways.iterrows():
 
         "strongest_lag_days",
 
+        "strongest_lag_rule",
+
+        "strongest_dependency_sign",
+
+        "largest_magnitude_lag_days",
+
         "temporal_direction",
 
         "pair_detection_rate",
