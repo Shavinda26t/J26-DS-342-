@@ -227,3 +227,36 @@ def test_predict_returns_calibrated_chance():
     assert 0 <= risk["calibrated_probability"] <= 1
     assert risk["calibration_method"] == "isotonic"
     assert risk["flagged"] == (risk["risk_probability"] >= risk["decision_threshold"])
+
+
+# ----------------------------------------------------------
+# Data sufficiency (short uploads must be flagged)
+# ----------------------------------------------------------
+
+def _upload(frame):
+    response = client.post(
+        "/api/component3/predict",
+        files={"file": ("drives.csv", frame.to_csv(index=False), "text/csv")},
+    )
+    assert response.status_code == 200
+    return response.json()
+
+
+def test_one_day_upload_is_insufficient():
+    data = _upload(_history("ONEDAY").tail(1))
+    suff = data["predictions"][0]["data_sufficiency"]
+    assert suff["level"] == "insufficient"
+    assert suff["days_in_last_30"] == 1
+    assert data["data_sufficiency_summary"]["worst"] == "insufficient"
+    assert data["data_sufficiency_summary"]["insufficient"] == 1
+
+
+def test_two_week_upload_is_limited_and_full_month_is_sufficient():
+    full = _history("FULL")
+    short = _history("SHORT").tail(14)
+    data = _upload(pd.concat([full, short]))
+    levels = {p["serial_number"]: p["data_sufficiency"]["level"] for p in data["predictions"]}
+    assert levels == {"FULL": "sufficient", "SHORT": "limited"}
+    summary = data["data_sufficiency_summary"]
+    assert summary["worst"] == "limited"
+    assert (summary["sufficient"], summary["limited"], summary["insufficient"]) == (1, 1, 0)

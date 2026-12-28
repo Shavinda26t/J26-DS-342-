@@ -1,0 +1,4 @@
+
+# Local-only settings and the collector installer copied for local testing
+.env.local
+public/downloads/*.exe
