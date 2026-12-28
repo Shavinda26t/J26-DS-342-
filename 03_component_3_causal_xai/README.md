@@ -147,9 +147,9 @@ between the first and corrected matching.
 | `13c_global_shap_factor_aggregation.py` | Aggregate SHAP importance by factor | `results/integrated_evidence/global_shap/` |
 | `13d_pcmci_temporal_evidence_aggregation.py` | Aggregate stable PCMCI links by factor | `results/integrated_evidence/pcmci_temporal/` |
 | `13e_matched_att_evidence_standardization.py` | Put the ATT results on a common evidence scale | `results/integrated_evidence/matched_att/` |
-| `13f_integrated_root_cause_evidence.py` | Build the integrated root-cause evidence matrix and candidate classes | `results/integrated_evidence/root_cause_matrix/` |
+| `13f_integrated_leading_indicator_evidence.py` | Build the integrated evidence matrix and classify factors as leading-indicator candidates (output names keep the earlier `root_cause` wording) | `results/integrated_evidence/root_cause_matrix/` |
 | `13g_final_c3_visualizations.py` | Final figures | `figures/integrated_evidence/final/` |
-| `13h_local_root_cause_explanation_engine.py` | Per-drive explanations that combine local SHAP with factor evidence | `results/integrated_evidence/local_root_cause/` |
+| `13h_local_leading_indicator_explanations.py` | Per-drive explanations that combine local SHAP with factor evidence | `results/integrated_evidence/local_root_cause/` |
 | `13i_export_api_dashboard_payloads.py` | JSON payloads for the backend and dashboard | `results/api_exports/` |
 
 ### Full run
