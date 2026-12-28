@@ -62,6 +62,7 @@ def test_documented_dependencies_run_in_order():
         ("14b", "16b"),  # SHAP stability reuses the 14b folds
         ("12f", "12g"),
         ("12h", "16a"),
+        ("12f", "16f"),  # placebo re-uses the 12f matching inputs
         ("16c", "13i"),  # backend reads the two-tier summary
         ("13h", "13i"),
     ]

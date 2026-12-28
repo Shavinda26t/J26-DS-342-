@@ -76,6 +76,7 @@ STEPS: list[tuple[str, str, str, bool]] = [
     ("12g", "12g_estimate_matched_att.py", "matching", False),
     ("12h", "12h_clustered_att_robustness.py", "matching", False),
     ("16a", "16a_matched_att_sensitivity.py", "matching", False),
+    ("16f", "16f_placebo_dose_response.py", "matching", False),
     # Stage 8: evidence integration and export for the backend
     ("13a", "13a_evidence_source_audit.py", "evidence", False),
     ("13b", "13b_create_canonical_factor_mapping.py", "evidence", False),

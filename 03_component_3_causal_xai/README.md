@@ -129,6 +129,7 @@ is a gate: look at its report before going on.
 | `12g_estimate_matched_att.py` | Matched ATT risk difference, 20,000-iteration bootstrap, exact McNemar test | `results/causal_effect/matched_att/` |
 | `12h_clustered_att_robustness.py` | Cluster bootstrap that accounts for reused controls | `results/causal_effect/matched_att_robustness/` |
 | `16a_matched_att_sensitivity.py` | E-value sensitivity of the matched ATT to unmeasured confounding, next to post-matching covariate balance | `results/causal_effect/sensitivity/` |
+| `16f_placebo_dose_response.py` | Placebo treatments, a negative-control exposure (CRC errors) and dose-response of the matched ATT, using the 12f matching re-implemented and checked against its pairs | `results/causal_effect/placebo_dose_response/`, `figures/causal_effect/placebo_dose_response.png` |
 
 `scripts/legacy/12d_prepare_incident_risksets.py` and
 `scripts/legacy/12e_date_aware_riskset_matching.py` are the first matching attempt. `12f` replaced them: it rebuilds each
@@ -169,7 +170,7 @@ python run_pipeline.py --with-optional        # also run 09c and 15
 
 The script numbers do not follow the run order: the evaluation scripts
 `14`, `14b`, `16c`, `16d` and `16e` run straight after `09b`, `16b` after the
-SHAP stage and `16a` after the matching stage. `09c` (Optuna tuning) and `15`
+SHAP stage and `16a`, `16f` after the matching stage. `09c` (Optuna tuning) and `15`
 (early-stopping retrain) are optional comparisons; the deployed model does
 not depend on them. Re-run from a step whenever its inputs change: later
 steps read whatever earlier outputs are on disk.
@@ -337,6 +338,41 @@ explain the effect away. For new uncorrectable errors it is 14.8 for the lower
 odds ratio) and above 100 for the point estimate. The reallocated and pending
 intervals already include no effect, so their E-value is 1.
 
+**Placebo, negative control and dose-response (`results/causal_effect/placebo_dose_response/`).**
+`16f` re-implements the 12f matching; it reproduces all 212, 318 and 47 pairs
+exactly before running the checks.
+
+- *Placebo treatment.* In each of 500 runs, every real event is replaced by a
+  drive with no event on the same date and in the same prior error state,
+  matched the 12f way. The placebo effects centre on zero, and the exact McNemar
+  test rejects in at most 0.2% of runs, so the design does not create effects
+  by itself. No placebo run came near the uncorrectable-error effect.
+
+| Treatment | Real ATT (pp) | Placebo ATT, mean (middle 95%) (pp) | Placebo runs with p < 0.05 |
+|---|---|---|---|
+| Reported uncorrectable errors | +14.2 | +0.3 (−1.0 to +1.4) | 0% |
+| Reallocated sectors | +1.9 | +0.0 (−0.9 to +0.9) | 0.2% |
+| Pending sectors | +6.4 | +0.1 (−2.1 to +2.1) | 0% |
+
+- *Negative-control exposure.* A first CRC error increase (failed transfers on
+  the cable or backplane, not media damage) is matched in the same way: 83
+  pairs, 0 treated vs 1 control failures, ATT −1.2 pp (95% CI −4.0 to 0.0).
+  This is the expected null. With 83 pairs it rules out an effect the size
+  of the uncorrectable one, not a small effect.
+- *Dose-response.* The effect grows with the number of new errors on the
+  event day:
+
+| New uncorrectable errors that day | Matched pairs | Treated / control failures | ATT (pp) [95% CI] |
+|---|---|---|---|
+| 1 | 155 | 17 / 0 | +11.0 [6.4–16.2] |
+| 2–4 | 32 | 6 / 0 | +18.8 [6.2–34.4] |
+| 5 or more | 25 | 7 / 0 | +28.0 [11.5–45.8] |
+
+  One-sided permutation trend test: p = 0.017. Reallocated sectors rise the
+  same way (+1.0, +3.0, +4.3 pp for 8, 16–56 and 64+ sectors) but with 7
+  failures the trend is not significant (p = 0.12); pending sectors are too
+  sparse to tell (p = 0.37).
+
 **SHAP stability, 30 days (`results/shap/30d/stability/`).** All models
 explain the same November rows (908 failure rows, 5,000 sampled non-failure
 rows). Shown at the level of the 16 canonical factors; a factor's importance
@@ -372,7 +408,10 @@ connect workload, load-cycle and temperature variables.
   unmeasured factor (E-value 14.8) could explain the uncorrectable-error effect
   away, and the most plausible one is a hidden physical defect that causes both
   the error and the failure. The right reading is "causally supported leading
-  indicator", not a proven physical root cause.
+  indicator", not a proven physical root cause. The placebo runs, the null
+  CRC negative control and the dose-response for uncorrectable errors (`16f`)
+  support this reading; none of them can rule out a hidden defect that drives
+  both the errors and the failure.
 - Failure is not a node in the PCMCI graph, so the temporal evidence describes
   how degradation spreads between SMART attributes. It does not show direct
   links to failure. The two causal streams form a chain: PCMCI shows reallocated
@@ -417,7 +456,7 @@ python -m pytest tests
 | `test_matched_pairs.py` | Every match set is one treated + one control drive on the same date, with the same exact state and the right treatment flags; the published ATT recomputes from the pairs |
 | `test_api_exports.py` | Exports keep the fields the backend and frontend read; headline numbers agree across payloads and with the ATT summary; representative cases are labelled consistently |
 | `test_pipeline_runner.py` | Every main script is a runner step exactly once and in dependency order; legacy scripts are excluded and still find the component root; every step is documented here |
-| `test_sensitivity_and_stability.py` | E-values follow their formula and the matched-pair counts; all covariates are balanced after matching; the SHAP stability summary is well formed and anchored on the deployed model, with no duplicate model in a comparison group |
+| `test_sensitivity_and_stability.py` | E-values follow their formula and the matched-pair counts; all covariates are balanced after matching; the SHAP stability summary is well formed and anchored on the deployed model, with no duplicate model in a comparison group; the 16f re-matching reproduces 12f, placebo effects centre on zero, the CRC negative control is null and the uncorrectable dose-response rises |
 
 The split and matching tests read git-ignored data under `data/` and skip
 when it is missing. The export tests read committed JSON and always run.

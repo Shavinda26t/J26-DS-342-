@@ -179,3 +179,59 @@ def test_selected_calibration_improves_on_raw_scores():
     observed = chosen["observed_rate_when_flagged"]
     assert abs(chosen["mean_predicted_when_flagged"] - observed) < 0.05
     assert methods["raw"]["mean_predicted_when_flagged"] > observed + 0.15
+
+
+PLACEBO_FILE = (
+    COMPONENT_ROOT / "results" / "causal_effect" / "placebo_dose_response"
+    / "placebo_dose_response_summary.json"
+)
+
+
+@pytest.fixture(scope="module")
+def placebo():
+    with open(require(PLACEBO_FILE), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def test_placebo_rematching_reproduces_12f(placebo):
+    assert set(placebo["treatments"]) == set(TREATMENTS)
+    for name, t in placebo["treatments"].items():
+        assert t["reproduces_12f_pairs"] is True, name
+
+
+def test_placebo_effects_centre_on_zero(placebo):
+    for name, t in placebo["treatments"].items():
+        p = t["placebo"]
+        assert p["replicates"] == placebo["n_placebo"], name
+        assert abs(p["mean_att"]) < 0.01, name
+        assert p["att_2_5"] <= 0 <= p["att_97_5"], name
+        # The test of the design should not reject more often than nominal.
+        assert p["share_mcnemar_p_below_0_05"] <= 0.05, name
+
+
+def test_uncorrectable_effect_lies_outside_every_placebo_run(placebo):
+    t = placebo["treatments"]["treat_uncorrectable"]
+    assert t["real"]["att"] > t["placebo"]["max_att"]
+    assert t["real"]["ci_lower"] > t["placebo"]["att_97_5"]
+
+
+def test_dose_bins_partition_the_matched_pairs(placebo):
+    for name, t in placebo["treatments"].items():
+        bins = t["dose_response"]
+        assert sum(b["pairs"] for b in bins) == t["real"]["pairs"], name
+        assert sum(b["treated_failures"] for b in bins) == t["real"]["treated_failures"], name
+        assert sum(b["control_failures"] for b in bins) == t["real"]["control_failures"], name
+
+
+def test_uncorrectable_dose_response_rises(placebo):
+    t = placebo["treatments"]["treat_uncorrectable"]
+    att = [b["att"] for b in t["dose_response"]]
+    assert att == sorted(att)
+    assert t["dose_trend_p_one_sided"] < 0.05
+
+
+def test_negative_control_shows_no_effect(placebo):
+    nc = placebo["negative_control"]
+    assert nc["pairs"] >= 50
+    assert nc["ci_lower"] <= 0 <= nc["ci_upper"]
+    assert nc["mcnemar_p"] > 0.05
