@@ -169,6 +169,46 @@ def _load_threshold(horizon: int) -> float:
     return _threshold_cache[horizon]
 
 
+# Calibration (16e_calibration_30d): maps the raw model score, which is
+# inflated at the top by scale_pos_weight, to an estimated chance of
+# failure within 30 days. Fitted on October 2025. Monotone, so ranking and
+# the alert decision (raw score >= threshold) are unchanged.
+_calibrator_cache: Dict[int, Any] = {}
+
+
+def _load_calibrator(horizon: int) -> Dict[str, Any]:
+    if horizon not in _calibrator_cache:
+        path = (
+            _c3_root() / "models" / "reference_model" / f"{horizon}d"
+            / "calibrator.json"
+        )
+        try:
+            with open(path) as f:
+                _calibrator_cache[horizon] = json.load(f)
+        except (OSError, ValueError):
+            _calibrator_cache[horizon] = {"method": "raw"}
+    return _calibrator_cache[horizon]
+
+
+def _calibrate(horizon: int, probability: float) -> Dict[str, Any]:
+    calibrator = _load_calibrator(horizon)
+    method = calibrator.get("method", "raw")
+    if method == "isotonic":
+        # Isotonic prediction = interpolation between its fitted points,
+        # clipped at both ends (identical to IsotonicRegression.predict).
+        value = float(np.interp(probability, calibrator["x"], calibrator["y"]))
+    elif method == "platt":
+        clipped = min(max(probability, 1e-6), 1 - 1e-6)
+        z = calibrator["coef"] * np.log(clipped / (1 - clipped)) + calibrator["intercept"]
+        value = float(1 / (1 + np.exp(-z)))
+    elif method == "weight_correction":
+        weight = calibrator["scale_pos_weight"]
+        value = probability / (probability + (1 - probability) * weight)
+    else:
+        method, value = "raw", probability
+    return {"method": method, "probability": min(max(value, 0.0), 1.0)}
+
+
 def _get_feature_list() -> List[str]:
     global _feature_list_cache
     if not _feature_list_cache:
@@ -373,9 +413,9 @@ def _alert_tier(
     if risk["flagged"]:
         tier = "URGENT"
         reason = (
-            f"The model's 30-day risk ({risk['risk_percent']:.2f}%) is at or "
+            f"The model score ({risk['risk_probability']:.3f}) is at or "
             f"above the deployed threshold "
-            f"({risk['decision_threshold'] * 100:.2f}%)."
+            f"({risk['decision_threshold']:.3f})."
         )
     elif changes:
         tier = "WATCH"
@@ -880,6 +920,9 @@ def _local_root_cause_explanation(
     threshold = primary.get("decision_threshold") if primary else None
     probability = primary.get("risk_probability") if primary else None
     flagged = primary.get("flagged") if primary else None
+    calibrated = (
+        primary.get("calibrated_probability", probability) if primary else None
+    )
 
     top = ranking[:3]
 
@@ -889,9 +932,10 @@ def _local_root_cause_explanation(
     if probability is not None:
         if flagged:
             headline = (
-                f"Drive {serial} as of {as_of_date} carries a 30-day failure "
-                f"probability of {probability * 100:.2f}%. That is above the "
-                f"validation-selected decision threshold of {threshold:.4f} "
+                f"Drive {serial} as of {as_of_date} has a model score of "
+                f"{probability:.4f} (estimated chance of failure within 30 "
+                f"days after calibration: {calibrated * 100:.1f}%). The score is "
+                f"above the validation-selected decision threshold of {threshold:.4f} "
                 "(chosen for best F1 on the held-out October 2025 split), so "
                 "this drive is flagged as high risk. The score is an "
                 "out-of-time estimate: the reference model was trained only "
@@ -900,9 +944,10 @@ def _local_root_cause_explanation(
             )
         else:
             headline = (
-                f"Drive {serial} as of {as_of_date} carries a 30-day failure "
-                f"probability of {probability * 100:.2f}%. That is below the "
-                f"validation-selected decision threshold of {threshold:.4f} "
+                f"Drive {serial} as of {as_of_date} has a model score of "
+                f"{probability:.4f} (estimated chance of failure within 30 "
+                f"days after calibration: {calibrated * 100:.1f}%). The score is "
+                f"below the validation-selected decision threshold of {threshold:.4f} "
                 "(chosen for best F1 on the held-out October 2025 split), so "
                 "this drive is not flagged. The score is an out-of-time "
                 "estimate: the reference model was trained only on "
@@ -1149,12 +1194,16 @@ def _local_root_cause_explanation(
     ) if flagged is not None else "UNSCORED"
 
     if probability is not None:
-        pct_value = probability * 100
+        # The plain-language chance is the calibrated estimate, not the
+        # raw score (16e_calibration_30d).
+        pct_value = calibrated * 100
         if pct_value < 0.01:
             chance_text = "less than a 0.01% chance"
             article = "a"
         else:
-            pct_text = f"{pct_value:.1f}"
+            pct_text = (
+                f"{pct_value:.2f}" if pct_value < 1 else f"{pct_value:.1f}"
+            )
             article = (
                 "an"
                 if pct_text[0] in "8" or pct_text.startswith(("11", "18"))
@@ -1891,11 +1940,18 @@ def predict_from_csv_bytes(raw_bytes: bytes) -> Dict[str, Any]:
 
             threshold = _load_threshold(horizon)
 
+            calibrated = _calibrate(horizon, probability)
+
             risks[f"{horizon}d"] = {
+                # Raw model score: used for ranking and the alert decision.
                 "risk_probability": probability,
                 "risk_percent": round(probability * 100, 3),
                 "decision_threshold": threshold,
                 "flagged": bool(probability >= threshold),
+                # Estimated chance of failure within 30 days (16e).
+                "calibrated_probability": calibrated["probability"],
+                "calibrated_percent": round(calibrated["probability"] * 100, 2),
+                "calibration_method": calibrated["method"],
             }
 
             top_factors_all.append(
@@ -2023,9 +2079,12 @@ def predict_from_csv_bytes(raw_bytes: bytes) -> Dict[str, Any]:
             ),
             "note": (
                 "Risk scores come from an out-of-time validated model "
-                "(trained Aug-Sep 2025). Absolute probabilities are "
-                "conservative; use ranking and driver explanation, "
-                "not the raw percentage alone."
+                "(trained Aug-Sep 2025). The raw model score is not a "
+                "probability: class weighting inflates it at the top (a raw "
+                "0.99 corresponded to about 30% observed failures in "
+                "November). The estimated chance shown is calibrated on "
+                "October 2025 (16e_calibration_30d); ranking and alerts use "
+                "the raw score and are unchanged by calibration."
             ),
         },
     }

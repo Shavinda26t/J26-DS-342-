@@ -49,26 +49,37 @@ const simpleLabelStyle = {
   marginBottom: '2px',
 };
 
+const formatChance = (pct) => (pct == null ? 'n/a' : pct < 0.01 ? '<0.01%' : `${pct.toFixed(pct < 1 ? 2 : 1)}%`);
+
+// The headline number is the calibrated chance (16e_calibration_30d). The
+// raw model score is kept for ranking and the alert decision, but it is not
+// a probability: class weighting inflates it at the top.
 const RiskCard = ({ horizon, risk }) => {
   const flagged = risk.flagged;
-  const pct = risk.risk_percent;
-  const thresholdPct = (risk.decision_threshold * 100).toFixed(1);
+  const chance = risk.calibrated_percent ?? risk.risk_percent;
+  const calibrated = risk.calibration_method && risk.calibration_method !== 'raw';
   return (
     <div className="evidence-metric-item" style={{ textAlign: 'center' }}>
-      <span className="stat-label">{horizon} Failure Risk</span>
+      <span className="stat-label">Estimated chance of failure within {horizon.replace('d', ' days')}</span>
       <span
         className="stat-val"
         style={{ fontSize: '1.4rem', color: flagged ? '#f87171' : '#38bdf8' }}
       >
-        {pct < 0.01 ? '<0.01%' : `${pct.toFixed(2)}%`}
+        {formatChance(chance)}
       </span>
       <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>
+        Model score {risk.risk_probability.toFixed(3)} · threshold {risk.decision_threshold.toFixed(3)}{' '}
         {flagged ? (
           <span className="badge badge-purple" style={{ fontSize: '0.65rem' }}>Above threshold</span>
         ) : (
-          <span style={{ color: '#64748b' }}>below threshold {thresholdPct}%</span>
+          <span style={{ color: '#64748b' }}>(below threshold)</span>
         )}
       </span>
+      {calibrated && (
+        <span style={{ fontSize: '0.66rem', color: '#64748b' }}>
+          Calibrated on October 2025; the raw score is not a probability.
+        </span>
+      )}
     </div>
   );
 };
@@ -258,14 +269,16 @@ export const UploadedHddAnalysis = ({ pred }) => {
           </span>
         </div>
         <div className="evidence-metric-item">
-          <span className="stat-label">30d Risk Score</span>
+          <span className="stat-label">Chance of failure (30d)</span>
           <span className="stat-val" style={{ fontSize: '0.95rem', color: primaryRisk.flagged ? '#f87171' : '#38bdf8' }}>
-            {primaryRisk.risk_percent != null ? `${primaryRisk.risk_percent.toFixed(2)}%` : 'n/a'}
+            {formatChance(primaryRisk.calibrated_percent ?? primaryRisk.risk_percent)}
           </span>
         </div>
         <div className="evidence-metric-item">
-          <span className="stat-label">Threshold</span>
+          <span className="stat-label">Model score / threshold</span>
           <span className="stat-val" style={{ fontSize: '0.95rem' }}>
+            {primaryRisk.risk_probability != null ? primaryRisk.risk_probability.toFixed(4) : 'n/a'}
+            {' / '}
             {primaryRisk.decision_threshold != null ? primaryRisk.decision_threshold.toFixed(4) : 'n/a'}
           </span>
         </div>

@@ -90,6 +90,7 @@ is a gate: look at its report before going on.
 | `14b_reference_model_operational_report.py` | 30-day model: lift over base rate, drive-cluster bootstrap CIs, daily top-K alert metrics, and a rolling-origin backtest (evaluation only) | `results/reference_model/operational_report/` |
 | `16c_recall_tradeoff_30d.py` | 30-day model: drive-level recall versus false alarms across thresholds, compared with a counter-change rule; silent-failure count (evaluation only) | `results/reference_model/recall_tradeoff/` |
 | `16d_recall_tradeoff_figure.py` | Figure for the 16c trade-off | `figures/reference_model/recall_tradeoff_30d.png` |
+| `16e_calibration_30d.py` | Calibration of the 30-day model's probabilities; fits the calibrator the dashboard uses (October), evaluated on November | `results/reference_model/calibration/`, `models/reference_model/30d/calibrator.json` |
 | `15_retrain_reference_early_stopping.py` | Early-stopping retrain experiment (comparison only) | `results/reference_model_retrain/` |
 
 ### Stage 5: SHAP explanations (30-day horizon)
@@ -168,6 +169,7 @@ python scripts/14_reference_model_metrics_by_month.py
 python scripts/14b_reference_model_operational_report.py
 python scripts/16c_recall_tradeoff_30d.py     # retrains the 14b folds itself
 python scripts/16d_recall_tradeoff_figure.py
+python scripts/16e_calibration_30d.py      # after 09b
 python scripts/15_retrain_reference_early_stopping.py  # optional comparison
 python scripts/10a_global_shap_30d.py
 python scripts/10b_local_shap_30d.py
@@ -304,6 +306,35 @@ Urgent drives fail within 30 days at about 130 times the fleet rate, Watch
 drives at about 14 times. Together the two levels catch 77% of failing drives,
 the ceiling set by silent failures.
 
+**Calibration, 30 days (`results/reference_model/calibration/`, figure
+`figures/reference_model/calibration_30d.png`).** The model is trained with
+`scale_pos_weight` ≈ 598, so its raw output is a ranking score, not a
+probability. On November drive-days:
+
+| Raw score | Drive-days | Observed 30-day failure rate |
+|---|---|---|
+| below 0.001 | 544,784 | 0.10% (raw average 0.005%) |
+| 0.1–0.4 | 366 | 13–29% (close to the score) |
+| 0.4–1.0 | 394 | 27–39% (raw average 50–99%) |
+
+So a raw 99% meant about a 30% chance, and the lowest scores understate
+risk. Three monotone corrections were fitted on October and tested on
+November:
+
+| Method | Brier [95% CI] | ECE | Raw 0.99 maps to | Flagged drive-days: predicted / observed |
+|---|---|---|---|---|
+| Raw score | 0.00164 [0.00118–0.00216] | 0.00136 | 99% | 53% / 29% |
+| Undo the class weight | 0.00162 | 0.00162 | 14% | 2% / 29% |
+| Platt scaling | 0.00155 | 0.00060 | 80% | 29% / 29% |
+| **Isotonic (selected)** | **0.00151 [0.00109–0.00201]** | **0.00062** | **45%** | **31% / 29%** |
+
+Undoing the class weight analytically fails (the trees saturate), so it is
+not used. Isotonic regression is fitted on October rows grouped 100 at a time
+by score, so that no step rests on a handful of drives. The dashboard shows
+the isotonic estimate as the chance of failure. Ranking, PR-AUC and alerts
+use the raw score and do not change. The Brier intervals overlap: calibration
+fixes what the number means, not how well the model ranks.
+
 **Matched ATT, failure within 30 days (`results/causal_effect/matched_att/`)**
 
 | Treatment (new event) | Matched pairs | Treated / control failures | ATT (pp) | 95% cluster-bootstrap CI (pp) | McNemar exact p | E-value, lower CI limit |
@@ -383,7 +414,10 @@ prediction. Rerun `13i` after changing any upstream result.
 `alert_summary` with the count per level, and `alert_tiers` with the measured
 per-level results, read from
 `results/reference_model/recall_tradeoff/recall_tradeoff_summary.json`.
-Drives are listed most urgent first. The Watch rule needs at least two
+Drives are listed most urgent first. Each `risks.30d` entry carries the raw
+`risk_probability` (used for ranking and alerts) and a
+`calibrated_probability` from `models/reference_model/30d/calibrator.json`
+(`16e`), which the dashboard shows as the chance of failure. The Watch rule needs at least two
 readings of `smart_5_raw`, `smart_187_raw` or `smart_197_raw` in the last 30
 days; otherwise the response carries a warning.
 
