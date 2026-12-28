@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useTheme } from '../../hooks/useTheme';
 import Button from '../common/Button';
 import ProfileMenu from '../common/ProfileMenu';
+import CollectorDownload from './CollectorDownload';
 import { IconMenu, IconMoon, IconShieldCheck, IconSun, IconX } from '../common/Icons';
 
 const NAV_LINKS = [
@@ -46,6 +47,7 @@ const AppHeader = () => {
         </nav>
 
         <div className="ui-header__actions">
+          <CollectorDownload />
           <button
             type="button"
             className="ui-icon-btn"

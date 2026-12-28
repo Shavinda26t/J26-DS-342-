@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import DashboardSidebar from './DashboardSidebar';
 import ProfileMenu from '../common/ProfileMenu';
+import CollectorDownload from './CollectorDownload';
 import { IconMenu } from '../common/Icons';
 
 const COLLAPSE_KEY = 'hddui.sidebar.collapsed';
@@ -66,6 +67,7 @@ const DashboardLayout = () => {
             <div className="ui-dash__title">{meta.title}</div>
             <div className="ui-dash__subtitle">{meta.subtitle}</div>
           </div>
+          <CollectorDownload />
           <ProfileMenu />
         </header>
         <div className="ui-dash__content">
