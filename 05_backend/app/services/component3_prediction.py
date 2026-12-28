@@ -404,6 +404,45 @@ def _counter_changes(
     return changes
 
 
+# Data sufficiency: the 30-day model's features are 7-, 14- and 30-day
+# rolling statistics. With too few daily readings they collapse to the
+# latest value and the score says little about trends.
+RECOMMENDED_HISTORY_DAYS = 30
+SUFFICIENCY_ORDER = {"insufficient": 0, "limited": 1, "sufficient": 2}
+
+
+def _data_sufficiency(record: pd.Series, readings_total: int) -> Dict[str, Any]:
+    days_7 = int(record["observations_7d"])
+    days_30 = int(record["observations_30d"])
+    if not record["has_sufficient_7d_history"]:
+        level = "insufficient"
+        message = (
+            f"Only {days_7} day(s) of readings in the last 7 days. The model "
+            "needs at least a week of daily readings to see how the drive "
+            "is changing, so this result is not reliable. Collect at least "
+            f"7 days, ideally {RECOMMENDED_HISTORY_DAYS}."
+        )
+    elif not record["has_sufficient_30d_history"]:
+        level = "limited"
+        message = (
+            f"{days_30} day(s) of readings in the last 30 days. The 30-day "
+            "trend features use a partial window, so the result is less "
+            f"reliable until at least 24 of {RECOMMENDED_HISTORY_DAYS} days "
+            "are collected."
+        )
+    else:
+        level = "sufficient"
+        message = f"{days_30} days of readings in the last 30 days."
+    return {
+        "level": level,
+        "days_in_last_7": days_7,
+        "days_in_last_30": days_30,
+        "readings_total": int(readings_total),
+        "recommended_days": RECOMMENDED_HISTORY_DAYS,
+        "message": message,
+    }
+
+
 def _alert_tier(
     record: pd.Series, history: pd.DataFrame, risk: Dict[str, Any]
 ) -> Dict[str, Any]:
@@ -2031,6 +2070,7 @@ def predict_from_csv_bytes(raw_bytes: bytes) -> Dict[str, Any]:
                 "visual_analysis": visual_payload,
                 "causal_context": _causal_context(primary_top),
                 "warnings": warnings,
+                "data_sufficiency": _data_sufficiency(row, history_rows),
             }
         )
 
@@ -2042,8 +2082,18 @@ def predict_from_csv_bytes(raw_bytes: bytes) -> Dict[str, Any]:
         )
     )
 
+    levels = [p["data_sufficiency"]["level"] for p in predictions]
+    sufficiency_summary = {
+        level: levels.count(level) for level in SUFFICIENCY_ORDER
+    }
+    sufficiency_summary["worst"] = min(
+        levels, key=SUFFICIENCY_ORDER.get, default="sufficient"
+    )
+    sufficiency_summary["recommended_days"] = RECOMMENDED_HISTORY_DAYS
+
     return {
         "predictions": predictions,
+        "data_sufficiency_summary": sufficiency_summary,
         "alert_summary": {
             tier: sum(p["alert"]["tier"] == tier for p in predictions)
             for tier in tier_order

@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { predictComponent3Csv } from '../../api/component3Api';
 import UploadedHddVisualAnalysis from './UploadedHddVisualAnalysis';
+import Modal from '../common/Modal';
+import Button from '../common/Button';
 
 const SMART_LABELS = {
   smart_1_raw: 'Read Error Rate',
@@ -441,11 +443,106 @@ export const UploadedHddAnalysis = ({ pred }) => {
   );
 };
 
+const SUFFICIENCY_STYLE = {
+  insufficient: { label: 'Insufficient', color: '#fca5a5', bg: 'rgba(127, 29, 29, 0.35)', border: '#991b1b' },
+  limited: { label: 'Limited', color: '#fcd34d', bg: 'rgba(120, 83, 9, 0.3)', border: '#a16207' },
+  sufficient: { label: 'Enough', color: '#86efac', bg: 'rgba(20, 83, 45, 0.3)', border: '#166534' },
+};
+
+const sufficiencyTitle = (worst) =>
+  worst === 'insufficient' ? 'Insufficient data for analysis' : 'Limited history: results less reliable';
+
+const SufficiencyTable = ({ predictions }) => (
+  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+    <thead>
+      <tr style={{ color: '#94a3b8', textAlign: 'left' }}>
+        <th style={{ padding: '6px 8px' }}>Drive</th>
+        <th style={{ padding: '6px 8px' }}>Days in last 30</th>
+        <th style={{ padding: '6px 8px' }}>Data</th>
+      </tr>
+    </thead>
+    <tbody>
+      {predictions.map((p) => {
+        const suff = p.data_sufficiency;
+        const style = SUFFICIENCY_STYLE[suff.level];
+        return (
+          <tr key={p.serial_number} style={{ borderTop: '1px solid rgba(148, 163, 184, 0.2)' }}>
+            <td style={{ padding: '6px 8px', fontFamily: 'monospace' }}>{p.serial_number}</td>
+            <td style={{ padding: '6px 8px' }}>
+              {suff.days_in_last_30} / {suff.recommended_days}
+            </td>
+            <td style={{ padding: '6px 8px' }}>
+              <span style={{ color: style.color, background: style.bg, border: `1px solid ${style.border}`, borderRadius: '999px', padding: '1px 10px', fontSize: '0.78rem', fontWeight: 600 }}>
+                {style.label}
+              </span>
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+);
+
+const DataSufficiencyModal = ({ result, open, onClose, onUploadAnother }) => {
+  const summary = result?.data_sufficiency_summary;
+  if (!summary) return null;
+  const short = result.predictions.filter((p) => p.data_sufficiency.level !== 'sufficient');
+  const insufficient = summary.worst === 'insufficient';
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={sufficiencyTitle(summary.worst)}
+      footer={(
+        <>
+          <Button variant="ghost" size="sm" onClick={onUploadAnother}>Upload another file</Button>
+          <Button size="sm" onClick={onClose}>View results anyway</Button>
+        </>
+      )}
+    >
+      <p style={{ marginTop: 0 }}>
+        {insufficient
+          ? 'This file does not contain enough daily readings for a reliable analysis. '
+          : 'This file has less than a full month of daily readings. '}
+        The model judges a drive by how its SMART values change over the last 7, 14 and 30 days.
+        With {insufficient ? 'only a few days' : 'a partial month'}, it {insufficient ? 'cannot see those trends' : 'sees only part of those trends'}
+        {' '}and the risk shown may be misleading.
+      </p>
+      <SufficiencyTable predictions={short} />
+      <p style={{ marginBottom: 0, color: '#94a3b8', fontSize: '0.85rem' }}>
+        Keep the HDD Data Collector running until it shows {summary.recommended_days} of{' '}
+        {summary.recommended_days} days, then export the CSV again.
+        {short.length < result.predictions.length && ' Drives not listed have enough data.'}
+      </p>
+    </Modal>
+  );
+};
+
+const DataSufficiencyBanner = ({ result, onDetails }) => {
+  const summary = result?.data_sufficiency_summary;
+  if (!summary || summary.worst === 'sufficient') return null;
+  const style = SUFFICIENCY_STYLE[summary.worst];
+  const count = summary.insufficient + summary.limited;
+  return (
+    <div role="alert" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', backgroundColor: style.bg, border: `1px solid ${style.border}`, borderRadius: '8px', padding: '10px 14px', color: style.color, fontSize: '0.85rem' }}>
+      <span>
+        <strong>{sufficiencyTitle(summary.worst)}.</strong>{' '}
+        {count} of {result.predictions.length} drive(s) have less than {summary.recommended_days} days of readings.
+      </span>
+      <button type="button" onClick={onDetails} style={{ background: 'none', border: 'none', color: style.color, textDecoration: 'underline', cursor: 'pointer', fontSize: '0.85rem', padding: 0 }}>
+        Details
+      </button>
+    </div>
+  );
+};
+
 const PredictPanel = ({ onPredictionChange }) => {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  const [showDataModal, setShowDataModal] = useState(false);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     if (onPredictionChange) {
@@ -470,6 +567,9 @@ const PredictPanel = ({ onPredictionChange }) => {
     try {
       const data = await predictComponent3Csv(file);
       setResult(data);
+      if (data?.data_sufficiency_summary && data.data_sufficiency_summary.worst !== 'sufficient') {
+        setShowDataModal(true);
+      }
     } catch (err) {
       const detail = err?.response?.data?.detail;
       setError(typeof detail === 'string' ? detail : err.message || 'Prediction failed.');
@@ -478,8 +578,24 @@ const PredictPanel = ({ onPredictionChange }) => {
     }
   };
 
+  const uploadAnother = () => {
+    setShowDataModal(false);
+    setResult(null);
+    setFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+      fileInputRef.current.click();
+    }
+  };
+
   return (
     <div>
+      <DataSufficiencyModal
+        result={result}
+        open={showDataModal}
+        onClose={() => setShowDataModal(false)}
+        onUploadAnother={uploadAnother}
+      />
       <div className="section-header">
         <h2 className="section-title">Interactive Failure Prediction</h2>
         <span className="badge badge-blue">CSV Upload · Live Model · Dynamic</span>
@@ -494,7 +610,7 @@ const PredictPanel = ({ onPredictionChange }) => {
           reused read-only — it is never recomputed by an upload.
         </p>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-          <input type="file" accept=".csv" onChange={onFileChange} style={{ color: '#cbd5e1', fontSize: '0.85rem' }} />
+          <input ref={fileInputRef} type="file" accept=".csv" onChange={onFileChange} style={{ color: '#cbd5e1', fontSize: '0.85rem' }} />
           <button
             className="btn-retry"
             onClick={onPredict}
@@ -524,6 +640,8 @@ const PredictPanel = ({ onPredictionChange }) => {
             {error}
           </div>
         )}
+
+        <DataSufficiencyBanner result={result} onDetails={() => setShowDataModal(true)} />
 
         {result?.predictions?.length > 0 && (
           <AlertSummary summary={result.alert_summary} tiers={result.alert_tiers} />
