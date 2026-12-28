@@ -1,7 +1,6 @@
 from fastapi import APIRouter, HTTPException, UploadFile, File
 from fastapi.responses import FileResponse
 from typing import List, Dict, Any
-from app.schemas.component3 import ExplainRequest, ExplainResponse, RootCauseRequest, RootCauseResponse
 from app.services import component3_service
 from app.services import component3_prediction
 
@@ -32,10 +31,10 @@ def get_factor_by_id(factor_id: str):
     """Return detailed evidence for a specific factor (case-insensitive ID)."""
     return component3_service.get_factor_by_id(factor_id)
 
-@router.get("/root-causes")
-def get_root_causes():
-    """Return integrated root-cause candidate factors."""
-    return component3_service.get_root_causes()
+@router.get("/leading-indicators")
+def get_leading_indicators():
+    """Return the factors the integrated evidence ranks as leading indicators."""
+    return component3_service.get_leading_indicators()
 
 @router.get("/temporal-pathways")
 def get_temporal_pathways():
@@ -67,15 +66,6 @@ def get_figure_by_key(figure_key: str):
     """Serve whitelisted research figure image (PNG). Security: Only whitelisted figure keys allowed."""
     file_path = component3_service.get_figure_filepath(figure_key)
     return FileResponse(path=file_path, media_type="image/png", filename=file_path.name)
-
-# Legacy POST endpoints for backward compatibility
-@router.post("/explain", response_model=ExplainResponse)
-def explain_hdd_failure(request: ExplainRequest):
-    return component3_service.generate_explanation(request)
-
-@router.post("/root-cause", response_model=RootCauseResponse)
-def analyze_root_cause(request: RootCauseRequest):
-    return component3_service.evaluate_root_cause(request)
 
 @router.post("/predict")
 def predict_from_csv(file: UploadFile = File(...)):

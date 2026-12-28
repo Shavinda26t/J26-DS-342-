@@ -99,7 +99,7 @@ def get_factor_by_id(factor_id: str) -> Dict[str, Any]:
         detail=f"Factor with ID '{factor_id}' not found in Component 3 evidence catalog."
     )
 
-def get_root_causes() -> List[Dict[str, Any]]:
+def get_leading_indicators() -> List[Dict[str, Any]]:
     payload = load_dashboard_payload()
     return payload.get("root_cause_candidates", [])
 
@@ -205,30 +205,3 @@ def get_figure_filepath(figure_key: str) -> Path:
         )
         
     return file_path
-
-# Backward compatibility functions
-def generate_explanation(request: Any) -> Dict[str, Any]:
-    # Legacy wrapper matching existing signature if needed
-    summary = get_summary()
-    root_causes = get_root_causes()
-    return {
-        "serial_number": getattr(request, "serial_number", "UNKNOWN"),
-        "prediction_risk": 0.0,
-        "global_explanation": {},
-        "local_shap_values": {},
-        "important_smart_attributes": [rc.get("factor_name", "") for rc in root_causes],
-        "causal_relationships": get_temporal_pathways(),
-        "causal_effect_estimates": {},
-        "candidate_root_causes": [rc.get("factor_name", "") for rc in root_causes],
-        "confidence_score": 1.0,
-        "smart_trend_info": {}
-    }
-
-def evaluate_root_cause(request: Any) -> Dict[str, Any]:
-    summary = get_summary()
-    return {
-        "serial_number": getattr(request, "serial_number", "UNKNOWN"),
-        "primary_root_cause": summary.get("primary_root_cause_candidate", "Reported Uncorrectable Errors"),
-        "causal_chain": ["Reallocated Sectors", "Reported Uncorrectable Errors"],
-        "evidence_score": 1.0
-    }

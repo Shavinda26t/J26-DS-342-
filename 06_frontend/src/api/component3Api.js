@@ -33,8 +33,8 @@ export const getComponent3Factor = async (factorId) => {
   return res.data;
 };
 
-export const getComponent3RootCauses = async () => {
-  const res = await apiClient.get(getEndpointPath('/root-causes'));
+export const getComponent3LeadingIndicators = async () => {
+  const res = await apiClient.get(getEndpointPath('/leading-indicators'));
   return res.data;
 };
 
@@ -67,13 +67,6 @@ export const getComponent3FigureUrl = (figureKey) => {
   const path = getEndpointPath(`/figures/${figureKey}`);
   return `${API_BASE_URL}${path}`;
 };
-
-// Legacy endpoints
-export const getComponent3Explain = (serial) => 
-  apiClient.post(getEndpointPath('/explain'), { serial_number: serial });
-
-export const getComponent3RootCause = (serial) => 
-  apiClient.post(getEndpointPath('/root-cause'), { serial_number: serial });
 
 // Interactive prediction (CSV upload)
 export const predictComponent3Csv = async (file) => {
