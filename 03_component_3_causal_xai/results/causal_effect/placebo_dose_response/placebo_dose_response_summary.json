@@ -1,0 +1,197 @@
+{
+  "design": "re-implementation of the 12f matching (exact date, exact prior error state, 1:1 nearest neighbour with replacement)",
+  "outcome": "failure_within_30d",
+  "n_placebo": 500,
+  "n_bootstrap": 5000,
+  "n_permutation": 10000,
+  "random_state": 42,
+  "treatments": {
+    "treat_uncorrectable": {
+      "label": "Reported uncorrectable errors",
+      "reproduces_12f_pairs": true,
+      "real": {
+        "pairs": 212,
+        "treated_failures": 30,
+        "control_failures": 0,
+        "treated_failure_rate": 0.14150943396226415,
+        "att": 0.14150943396226415,
+        "ci_lower": 0.0954491341991342,
+        "ci_upper": 0.19047619047619047,
+        "mcnemar_p": 1.862645149230957e-09
+      },
+      "placebo": {
+        "replicates": 500,
+        "mean_pairs": 211.0,
+        "mean_att": 0.0024928909952606636,
+        "att_2_5": -0.009478672985781991,
+        "att_97_5": 0.014218009478672985,
+        "max_att": 0.023696682464454975,
+        "share_mcnemar_p_below_0_05": 0.0,
+        "share_att_at_least_real": 0.0,
+        "permutation_p": 0.001996007984031936
+      },
+      "dose_unit": "new uncorrectable errors that day",
+      "dose_response": [
+        {
+          "dose_bin": "1",
+          "pairs": 155,
+          "treated_failures": 17,
+          "control_failures": 0,
+          "treated_failure_rate": 0.10967741935483871,
+          "att": 0.10967741935483871,
+          "ci_lower": 0.0641025641025641,
+          "ci_upper": 0.16233766233766234,
+          "mcnemar_p": 1.52587890625e-05
+        },
+        {
+          "dose_bin": "2\u20134",
+          "pairs": 32,
+          "treated_failures": 6,
+          "control_failures": 0,
+          "treated_failure_rate": 0.1875,
+          "att": 0.1875,
+          "ci_lower": 0.0625,
+          "ci_upper": 0.34375,
+          "mcnemar_p": 0.03125
+        },
+        {
+          "dose_bin": "5+",
+          "pairs": 25,
+          "treated_failures": 7,
+          "control_failures": 0,
+          "treated_failure_rate": 0.28,
+          "att": 0.28,
+          "ci_lower": 0.11538461538461539,
+          "ci_upper": 0.4583333333333333,
+          "mcnemar_p": 0.015625
+        }
+      ],
+      "dose_trend_p_one_sided": 0.0173982601739826
+    },
+    "treat_reallocated": {
+      "label": "Reallocated sectors",
+      "reproduces_12f_pairs": true,
+      "real": {
+        "pairs": 318,
+        "treated_failures": 7,
+        "control_failures": 1,
+        "treated_failure_rate": 0.0220125786163522,
+        "att": 0.018867924528301886,
+        "ci_lower": 0.003125,
+        "ci_upper": 0.037267080745341616,
+        "mcnemar_p": 0.0703125
+      },
+      "placebo": {
+        "replicates": 500,
+        "mean_pairs": 318.0,
+        "mean_att": 0.00037106918238993716,
+        "att_2_5": -0.009433962264150943,
+        "att_97_5": 0.009433962264150943,
+        "max_att": 0.015723270440251572,
+        "share_mcnemar_p_below_0_05": 0.002,
+        "share_att_at_least_real": 0.0,
+        "permutation_p": 0.001996007984031936
+      },
+      "dose_unit": "new reallocated sectors that day",
+      "dose_response": [
+        {
+          "dose_bin": "8",
+          "pairs": 205,
+          "treated_failures": 3,
+          "control_failures": 1,
+          "treated_failure_rate": 0.014634146341463415,
+          "att": 0.00975609756097561,
+          "ci_lower": -0.009569377990430622,
+          "ci_upper": 0.03,
+          "mcnemar_p": 0.625
+        },
+        {
+          "dose_bin": "16\u201356",
+          "pairs": 67,
+          "treated_failures": 2,
+          "control_failures": 0,
+          "treated_failure_rate": 0.029850746268656716,
+          "att": 0.029850746268656716,
+          "ci_lower": 0.0,
+          "ci_upper": 0.07575757575757576,
+          "mcnemar_p": 0.5
+        },
+        {
+          "dose_bin": "64+",
+          "pairs": 46,
+          "treated_failures": 2,
+          "control_failures": 0,
+          "treated_failure_rate": 0.043478260869565216,
+          "att": 0.043478260869565216,
+          "ci_lower": 0.0,
+          "ci_upper": 0.10869565217391304,
+          "mcnemar_p": 0.5
+        }
+      ],
+      "dose_trend_p_one_sided": 0.1197880211978802
+    },
+    "treat_pending": {
+      "label": "Pending sectors",
+      "reproduces_12f_pairs": true,
+      "real": {
+        "pairs": 47,
+        "treated_failures": 3,
+        "control_failures": 0,
+        "treated_failure_rate": 0.06382978723404255,
+        "att": 0.06382978723404255,
+        "ci_lower": 0.0,
+        "ci_upper": 0.14285714285714285,
+        "mcnemar_p": 0.25
+      },
+      "placebo": {
+        "replicates": 500,
+        "mean_pairs": 47.0,
+        "mean_att": 0.0011063829787234041,
+        "att_2_5": -0.02127659574468085,
+        "att_97_5": 0.02127659574468085,
+        "max_att": 0.0425531914893617,
+        "share_mcnemar_p_below_0_05": 0.0,
+        "share_att_at_least_real": 0.0,
+        "permutation_p": 0.001996007984031936
+      },
+      "dose_unit": "new pending sectors that day",
+      "dose_response": [
+        {
+          "dose_bin": "8",
+          "pairs": 38,
+          "treated_failures": 2,
+          "control_failures": 0,
+          "treated_failure_rate": 0.05263157894736842,
+          "att": 0.05263157894736842,
+          "ci_lower": 0.0,
+          "ci_upper": 0.13157894736842105,
+          "mcnemar_p": 0.5
+        },
+        {
+          "dose_bin": "16+",
+          "pairs": 9,
+          "treated_failures": 1,
+          "control_failures": 0,
+          "treated_failure_rate": 0.1111111111111111,
+          "att": 0.1111111111111111,
+          "ci_lower": 0.0,
+          "ci_upper": 0.3333333333333333,
+          "mcnemar_p": 1.0
+        }
+      ],
+      "dose_trend_p_one_sided": 0.36496350364963503
+    }
+  },
+  "negative_control": {
+    "label": "CRC errors (negative control)",
+    "exposure": "first observed CRC error increase, with no degradation event that day or before; controls have no CRC or degradation event yet",
+    "pairs": 83,
+    "treated_failures": 0,
+    "control_failures": 1,
+    "treated_failure_rate": 0.0,
+    "att": -0.012048192771084338,
+    "ci_lower": -0.039473684210526314,
+    "ci_upper": 0.0,
+    "mcnemar_p": 1.0
+  }
+}

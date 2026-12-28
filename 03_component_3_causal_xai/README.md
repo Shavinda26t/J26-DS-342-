@@ -32,6 +32,11 @@ physical causation.
 pip install -r requirements.txt
 ```
 
+The versions are pinned to the ones the results were produced with (Python
+3.13). Keep them: the saved 30-day model is a pickled `XGBClassifier`, so a
+different xgboost or scikit-learn version may fail to load it or give
+different SHAP values.
+
 Put the raw Backblaze daily CSVs here (this folder is git-ignored):
 
 ```
@@ -39,8 +44,9 @@ data/raw/Q4_2025/data_Q3_2025/*.csv
 data/raw/Q4_2025/data_Q4_2025/*.csv
 ```
 
-Every script runs from the component root, for example
-`python scripts/01_dataset_audit.py`. Each script's settings, such as paths,
+`run_pipeline.py` runs the scripts in order (see [Full run](#full-run)).
+A single script can also be run on its own from the component root, for
+example `python scripts/01_dataset_audit.py`. Each script's settings, such as paths,
 horizons and seeds, are constants at the top of the file. `config/causal_features.csv`
 is the only external config, and `11a` reads it.
 
@@ -123,9 +129,10 @@ is a gate: look at its report before going on.
 | `12g_estimate_matched_att.py` | Matched ATT risk difference, 20,000-iteration bootstrap, exact McNemar test | `results/causal_effect/matched_att/` |
 | `12h_clustered_att_robustness.py` | Cluster bootstrap that accounts for reused controls | `results/causal_effect/matched_att_robustness/` |
 | `16a_matched_att_sensitivity.py` | E-value sensitivity of the matched ATT to unmeasured confounding, next to post-matching covariate balance | `results/causal_effect/sensitivity/` |
+| `16f_placebo_dose_response.py` | Placebo treatments, a negative-control exposure (CRC errors) and dose-response of the matched ATT, using the 12f matching re-implemented and checked against its pairs | `results/causal_effect/placebo_dose_response/`, `figures/causal_effect/placebo_dose_response.png` |
 
-`12d_prepare_incident_risksets.py` and `12e_date_aware_riskset_matching.py`
-are the first matching attempt. `12f` replaced them: it rebuilds each
+`scripts/legacy/12d_prepare_incident_risksets.py` and
+`scripts/legacy/12e_date_aware_riskset_matching.py` are the first matching attempt. `12f` replaced them: it rebuilds each
 drive's prior error events from the full daily history, which the first
 attempt did not. Nothing in the main pipeline reads
 their outputs, but `13a` audits them. Run them only to reproduce the comparison
@@ -140,70 +147,48 @@ between the first and corrected matching.
 | `13c_global_shap_factor_aggregation.py` | Aggregate SHAP importance by factor | `results/integrated_evidence/global_shap/` |
 | `13d_pcmci_temporal_evidence_aggregation.py` | Aggregate stable PCMCI links by factor | `results/integrated_evidence/pcmci_temporal/` |
 | `13e_matched_att_evidence_standardization.py` | Put the ATT results on a common evidence scale | `results/integrated_evidence/matched_att/` |
-| `13f_integrated_root_cause_evidence.py` | Build the integrated root-cause evidence matrix and candidate classes | `results/integrated_evidence/root_cause_matrix/` |
+| `13f_integrated_leading_indicator_evidence.py` | Build the integrated evidence matrix and classify factors as leading-indicator candidates (output names keep the earlier `root_cause` wording) | `results/integrated_evidence/root_cause_matrix/` |
 | `13g_final_c3_visualizations.py` | Final figures | `figures/integrated_evidence/final/` |
-| `13h_local_root_cause_explanation_engine.py` | Per-drive explanations that combine local SHAP with factor evidence | `results/integrated_evidence/local_root_cause/` |
+| `13h_local_leading_indicator_explanations.py` | Per-drive explanations that combine local SHAP with factor evidence | `results/integrated_evidence/local_root_cause/` |
 | `13i_export_api_dashboard_payloads.py` | JSON payloads for the backend and dashboard | `results/api_exports/` |
 
 ### Full run
 
+`run_pipeline.py` holds the run order. It runs each step with the same
+Python, stops at the first failure and prints the command to resume, and
+writes a timing log to `logs/` (git-ignored).
+
 ```bash
-python scripts/01_dataset_audit.py
-python scripts/03_smart_attribute_audit.py
-python scripts/03b_q3_model_check.py
-python scripts/03c_q3_smart_compatibility.py
-python scripts/04b_data_preprocessing_q3_q4.py
-python scripts/06b_failure_horizon_labels_q3_q4.py
-python scripts/06c_validate_failure_events.py
-python scripts/06d_remove_anomalous_drives.py
-python scripts/07a_temporal_continuity_audit.py
-python scripts/07b_combined_duplicate_smart_check.py
-python scripts/07c_temporal_feature_engineering_q3_q4.py
-python scripts/08a_split_readiness_audit.py
-python scripts/08b_create_event_aware_splits.py
-python scripts/08c_feature_leakage_audit.py
-python scripts/09a_reference_model_readiness.py
-python scripts/09b_train_xgboost_reference.py   # HORIZON = 30
-python scripts/09c_tune_xgboost_30d.py           # optional comparison
-python scripts/14_reference_model_metrics_by_month.py
-python scripts/14b_reference_model_operational_report.py
-python scripts/16c_recall_tradeoff_30d.py     # retrains the 14b folds itself
-python scripts/16d_recall_tradeoff_figure.py
-python scripts/16e_calibration_30d.py      # after 09b
-python scripts/15_retrain_reference_early_stopping.py  # optional comparison
-python scripts/10a_global_shap_30d.py
-python scripts/10b_local_shap_30d.py
-python scripts/16b_shap_stability_30d.py      # after 14b
-python scripts/11a_prepare_causal_dataset.py
-python scripts/11b_finalize_causal_variables.py
-python scripts/11c_panel_causal_readiness_audit.py
-python scripts/11d_prepare_pcmci_panel.py
-python scripts/11e_run_pcmci_pilot.py
-python scripts/11f_pcmci_stability.py
-python scripts/12a_failure_causal_effect_readiness.py
-python scripts/12b_prepare_pretreatment_cohort.py
-python scripts/12c_propensity_overlap_balance.py
-python scripts/12f_history_corrected_incident_matching.py
-python scripts/12g_estimate_matched_att.py
-python scripts/12h_clustered_att_robustness.py
-python scripts/16a_matched_att_sensitivity.py
-python scripts/13a_evidence_source_audit.py
-python scripts/13b_create_canonical_factor_mapping.py
-python scripts/13c_global_shap_factor_aggregation.py
-python scripts/13d_pcmci_temporal_evidence_aggregation.py
-python scripts/13e_matched_att_evidence_standardization.py
-python scripts/13f_integrated_root_cause_evidence.py
-python scripts/13g_final_c3_visualizations.py
-python scripts/13h_local_root_cause_explanation_engine.py
-python scripts/13i_export_api_dashboard_payloads.py
+python run_pipeline.py --list                 # the steps, grouped by stage
+python run_pipeline.py                        # full run
+python run_pipeline.py --from 09b --to 16e    # retrain and re-evaluate the model
+python run_pipeline.py --from 13a             # rebuild the dashboard payloads
+python run_pipeline.py --only 16e             # one step
+python run_pipeline.py --from 09b --dry-run   # show what would run
+python run_pipeline.py --with-optional        # also run 09c and 15
 ```
 
+The script numbers do not follow the run order: the evaluation scripts
+`14`, `14b`, `16c`, `16d` and `16e` run straight after `09b`, `16b` after the
+SHAP stage and `16a`, `16f` after the matching stage. `09c` (Optuna tuning) and `15`
+(early-stopping retrain) are optional comparisons; the deployed model does
+not depend on them. Re-run from a step whenever its inputs change: later
+steps read whatever earlier outputs are on disk.
+
 ### Legacy and utility scripts
+
+Superseded scripts are kept in `scripts/legacy/` for reproducibility and are
+not part of the pipeline:
 
 - `04_data_preprocessing.py`, `05_smart_validation.py` and
   `06_failure_horizon_labels.py` are the original **Q4-only** pipeline. The Q3 +
   Q4 versions (`04b`, `06b`, `07b`) replaced them, and nothing downstream reads
   their outputs.
+- `12d_prepare_incident_risksets.py` and `12e_date_aware_riskset_matching.py`
+  are the first matching attempt, replaced by `12f` (see Stage 7).
+
+Utility scripts in `scripts/`:
+
 - `profile_q4_dataset.py` profiles the raw Q4 files in chunks and writes
   `reports/q4_2025_dataset_profile/`.
 - `test_dataset_access.py` is a quick check that the raw data folder can be read.
@@ -353,6 +338,41 @@ explain the effect away. For new uncorrectable errors it is 14.8 for the lower
 odds ratio) and above 100 for the point estimate. The reallocated and pending
 intervals already include no effect, so their E-value is 1.
 
+**Placebo, negative control and dose-response (`results/causal_effect/placebo_dose_response/`).**
+`16f` re-implements the 12f matching; it reproduces all 212, 318 and 47 pairs
+exactly before running the checks.
+
+- *Placebo treatment.* In each of 500 runs, every real event is replaced by a
+  drive with no event on the same date and in the same prior error state,
+  matched the 12f way. The placebo effects centre on zero, and the exact McNemar
+  test rejects in at most 0.2% of runs, so the design does not create effects
+  by itself. No placebo run came near the uncorrectable-error effect.
+
+| Treatment | Real ATT (pp) | Placebo ATT, mean (middle 95%) (pp) | Placebo runs with p < 0.05 |
+|---|---|---|---|
+| Reported uncorrectable errors | +14.2 | +0.3 (−1.0 to +1.4) | 0% |
+| Reallocated sectors | +1.9 | +0.0 (−0.9 to +0.9) | 0.2% |
+| Pending sectors | +6.4 | +0.1 (−2.1 to +2.1) | 0% |
+
+- *Negative-control exposure.* A first CRC error increase (failed transfers on
+  the cable or backplane, not media damage) is matched in the same way: 83
+  pairs, 0 treated vs 1 control failures, ATT −1.2 pp (95% CI −4.0 to 0.0).
+  This is the expected null. With 83 pairs it rules out an effect the size
+  of the uncorrectable one, not a small effect.
+- *Dose-response.* The effect grows with the number of new errors on the
+  event day:
+
+| New uncorrectable errors that day | Matched pairs | Treated / control failures | ATT (pp) [95% CI] |
+|---|---|---|---|
+| 1 | 155 | 17 / 0 | +11.0 [6.4–16.2] |
+| 2–4 | 32 | 6 / 0 | +18.8 [6.2–34.4] |
+| 5 or more | 25 | 7 / 0 | +28.0 [11.5–45.8] |
+
+  One-sided permutation trend test: p = 0.017. Reallocated sectors rise the
+  same way (+1.0, +3.0, +4.3 pp for 8, 16–56 and 64+ sectors) but with 7
+  failures the trend is not significant (p = 0.12); pending sectors are too
+  sparse to tell (p = 0.37).
+
 **SHAP stability, 30 days (`results/shap/30d/stability/`).** All models
 explain the same November rows (908 failure rows, 5,000 sampled non-failure
 rows). Shown at the level of the 16 canonical factors; a factor's importance
@@ -388,7 +408,10 @@ connect workload, load-cycle and temperature variables.
   unmeasured factor (E-value 14.8) could explain the uncorrectable-error effect
   away, and the most plausible one is a hidden physical defect that causes both
   the error and the failure. The right reading is "causally supported leading
-  indicator", not a proven physical root cause.
+  indicator", not a proven physical root cause. The placebo runs, the null
+  CRC negative control and the dose-response for uncorrectable errors (`16f`)
+  support this reading; none of them can rule out a hidden defect that drives
+  both the errors and the failure.
 - Failure is not a node in the PCMCI graph, so the temporal evidence describes
   how degradation spreads between SMART attributes. It does not show direct
   links to failure. The two causal streams form a chain: PCMCI shows reallocated
@@ -432,7 +455,8 @@ python -m pytest tests
 | `test_split_integrity.py` | Splits cover the expected months in time order; drives that fail in a later split never appear in an earlier one (the 08b rule) |
 | `test_matched_pairs.py` | Every match set is one treated + one control drive on the same date, with the same exact state and the right treatment flags; the published ATT recomputes from the pairs |
 | `test_api_exports.py` | Exports keep the fields the backend and frontend read; headline numbers agree across payloads and with the ATT summary; representative cases are labelled consistently |
-| `test_sensitivity_and_stability.py` | E-values follow their formula and the matched-pair counts; all covariates are balanced after matching; the SHAP stability summary is well formed and anchored on the deployed model, with no duplicate model in a comparison group |
+| `test_pipeline_runner.py` | Every main script is a runner step exactly once and in dependency order; legacy scripts are excluded and still find the component root; every step is documented here |
+| `test_sensitivity_and_stability.py` | E-values follow their formula and the matched-pair counts; all covariates are balanced after matching; the SHAP stability summary is well formed and anchored on the deployed model, with no duplicate model in a comparison group; the 16f re-matching reproduces 12f, placebo effects centre on zero, the CRC negative control is null and the uncorrectable dose-response rises |
 
 The split and matching tests read git-ignored data under `data/` and skip
 when it is missing. The export tests read committed JSON and always run.

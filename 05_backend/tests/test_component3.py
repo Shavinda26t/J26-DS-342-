@@ -48,14 +48,24 @@ def test_component3_factor_by_id():
     invalid_response = client.get("/api/component3/factors/NON_EXISTENT_FACTOR")
     assert invalid_response.status_code == 404
 
-def test_component3_root_causes():
-    response = client.get("/api/component3/root-causes")
+def test_component3_leading_indicators():
+    response = client.get("/api/component3/leading-indicators")
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data, list)
     assert len(data) >= 1
     factor_names = [rc["factor_name"] for rc in data]
     assert "Reported Uncorrectable Errors" in factor_names
+
+def test_component3_legacy_root_cause_endpoints_are_gone():
+    assert client.get("/api/component3/root-causes").status_code == 404
+    assert client.post(
+        "/api/component3/root-cause", json={"serial_number": "X"}
+    ).status_code in (404, 405)
+    assert client.post(
+        "/api/component3/explain", json={"serial_number": "X"}
+    ).status_code in (404, 405)
+
 
 def test_component3_temporal_pathways():
     response = client.get("/api/component3/temporal-pathways")
