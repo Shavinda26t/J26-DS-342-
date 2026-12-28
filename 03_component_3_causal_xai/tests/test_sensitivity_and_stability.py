@@ -159,3 +159,23 @@ def test_two_tier_alerting_matches_the_tradeoff(tradeoff):
         assert sum(r["share_of_failing_drives"] for r in rows.values()) == (
             pytest.approx(1, abs=1e-3))
         assert rows["URGENT"]["precision"] > rows["WATCH"]["precision"] > rows["NONE"]["precision"]
+
+
+CALIBRATION_FILE = (
+    COMPONENT_ROOT / "results" / "reference_model" / "calibration"
+    / "calibration_summary.json"
+)
+
+
+def test_selected_calibration_improves_on_raw_scores():
+    with open(require(CALIBRATION_FILE)) as f:
+        summary = json.load(f)
+    methods = {m["method"]: m for m in summary["methods"]}
+    chosen = methods[summary["selected_method"]]
+    assert summary["selected_method"] != "raw"
+    assert chosen["brier"] < methods["raw"]["brier"]
+    assert chosen["ece"] < methods["raw"]["ece"]
+    # Flagged drives: calibrated mean close to the observed rate, raw far off.
+    observed = chosen["observed_rate_when_flagged"]
+    assert abs(chosen["mean_predicted_when_flagged"] - observed) < 0.05
+    assert methods["raw"]["mean_predicted_when_flagged"] > observed + 0.15

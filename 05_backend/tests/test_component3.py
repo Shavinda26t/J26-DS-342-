@@ -191,3 +191,29 @@ def test_predict_returns_alert_tiers_sorted_by_urgency():
     assert ranks == sorted(ranks)
     assert sum(data["alert_summary"].values()) == 2
     assert set(data["alert_tiers"]["definition"]) == {"URGENT", "WATCH", "NONE"}
+
+
+# ----------------------------------------------------------
+# Calibrated chance of failure (16e_calibration_30d)
+# ----------------------------------------------------------
+
+def test_calibration_is_monotone_and_not_inflated():
+    scores = [0.0, 1e-4, 1e-3, 0.01, 0.05, 0.1358, 0.3, 0.5, 0.9, 0.999, 1.0]
+    values = [c3p._calibrate(30, s)["probability"] for s in scores]
+    assert all(b >= a for a, b in zip(values, values[1:]))
+    assert c3p._calibrate(30, 0.999)["method"] == "isotonic"
+    # In November, raw scores above 0.4 failed at 27-39%; the calibrated
+    # chance must not read like the raw 99.9%.
+    assert values[-2] < 0.6
+
+
+def test_predict_returns_calibrated_chance():
+    frame = _history("FLAT")
+    response = client.post(
+        "/api/component3/predict",
+        files={"file": ("drive.csv", frame.to_csv(index=False), "text/csv")},
+    )
+    risk = response.json()["predictions"][0]["risks"]["30d"]
+    assert 0 <= risk["calibrated_probability"] <= 1
+    assert risk["calibration_method"] == "isotonic"
+    assert risk["flagged"] == (risk["risk_probability"] >= risk["decision_threshold"])
